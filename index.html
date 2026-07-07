@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Backend Atlas — 111 Concepts of Production Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F7F9;
+  --grid:#E4ECF1;
+  --ink:#15283B;
+  --body-ink:#24384C;
+  --muted:#5D7285;
+  --line:#C9D6DE;
+  --route:#1E5FA8;
+  --route-line:#B9CFE4;
+  --route-dark:#164A85;
+  --mark:#C2401F;
+  --code-bg:#E7EFF5;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'Public Sans',system-ui,sans-serif;
+  --display:'Bricolage Grotesque','Public Sans',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{
+  margin:0;
+  color:var(--body-ink);
+  font:400 16.5px/1.68 var(--sans);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+::selection{background:#CDE0F2}
+a{color:var(--route);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+a:hover{color:var(--route-dark)}
+a:focus-visible,#q:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+code{font:400 .85em var(--mono);background:var(--code-bg);padding:.1em .4em;border-radius:4px;color:var(--ink)}
+.hidden{display:none !important}
+
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1320px;margin:0 auto}
+
+/* ---------- sidebar / legend ---------- */
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 22px 48px;border-right:1px solid var(--line);background:rgba(244,247,249,.92)}
+.brand{font:500 11px/1.5 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--route);margin:0 0 4px}
+.brand-sub{font:400 11px/1.5 var(--mono);color:var(--muted);margin:0 0 18px}
+#q{width:100%;padding:9px 11px;font:400 13px var(--mono);color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px}
+#q::placeholder{color:#8FA3B3}
+#q:focus{border-color:var(--route);outline:none}
+#count{font:400 11px var(--mono);color:var(--muted);margin:8px 0 18px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav-label{font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.nav a{display:flex;gap:10px;align-items:baseline;padding:5px 9px;font:400 12.5px/1.5 var(--mono);color:var(--ink);text-decoration:none;border-left:2px solid transparent;border-radius:0 5px 5px 0}
+.nav a .n{color:var(--muted);min-width:18px}
+.nav a:hover{background:#E9F1F6}
+.nav a.active{border-left-color:var(--mark);background:#E9F1F6;color:var(--route-dark)}
+.nav a.dim{opacity:.35}
+
+/* ---------- content column ---------- */
+.content{padding:0 56px 80px;max-width:900px}
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--line)}
+.kicker{font:500 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mark);margin:0 0 14px}
+h1{font:700 clamp(38px,5vw,58px)/1.04 var(--display);letter-spacing:-.02em;color:var(--ink);margin:0 0 18px}
+.sub{font-size:18px;line-height:1.65;color:var(--body-ink);max-width:64ch;margin:0}
+.hero-meta{font:400 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:22px 0 0}
+.journey{margin:26px 0 0;padding:14px 18px;border:1px dashed var(--line);border-radius:8px;background:rgba(255,255,255,.55);font:400 12.5px/2 var(--mono);color:var(--muted)}
+.journey b{font-weight:500;color:var(--ink)}
+.journey a{text-decoration:none;border-bottom:1px solid var(--route-line)}
+.journey a:hover{border-bottom-color:var(--route-dark)}
+
+/* ---------- regions: the route line ---------- */
+.region{position:relative;padding:52px 0 8px 42px;scroll-margin-top:8px}
+.region::before{content:'';position:absolute;left:10px;top:64px;bottom:-14px;width:2px;background:var(--route-line)}
+.region:last-of-type::before{bottom:28px}
+.region-head{position:relative;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.region-head::before{content:'';position:absolute;left:-38px;top:8px;width:13px;height:13px;background:var(--mark);transform:rotate(45deg);border-radius:2px}
+.rnum{font:600 14px var(--mono);letter-spacing:.08em;color:var(--mark)}
+h2{font:700 30px/1.15 var(--display);letter-spacing:-.015em;color:var(--ink);margin:0}
+.region-intro{margin:10px 0 0;font-size:16.5px;font-style:italic;color:var(--muted);max-width:62ch}
+.entries{margin-top:14px}
+
+/* ---------- entries: the stations ---------- */
+.entry{position:relative;padding:24px 0 26px;border-bottom:1px solid var(--grid)}
+.entry:last-child{border-bottom:none}
+.entry::before{content:'';position:absolute;left:-38px;top:33px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2.5px solid var(--route)}
+.entry:hover::before{background:var(--route)}
+.entry-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.num{font:500 12px var(--mono);letter-spacing:.06em;color:var(--route)}
+h3{font:600 21px/1.25 var(--display);color:var(--ink);margin:0}
+.lede{margin:8px 0 0;font-weight:600;color:var(--ink)}
+.entry p{margin:9px 0 0}
+.seealso{margin-top:13px;font:400 12px/1.8 var(--mono);color:var(--muted)}
+.seealso a{text-decoration:none;border-bottom:1px solid var(--route-line)}
+.seealso a:hover{border-bottom-color:var(--route-dark)}
+
+#noresults{padding:56px 0 40px 42px;font-style:italic;color:var(--muted)}
+.footer{margin-left:42px;padding:40px 0 20px;border-top:1px solid var(--line);font:400 12px/1.9 var(--mono);color:var(--muted)}
+.footer a{text-decoration:none;border-bottom:1px solid var(--route-line)}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .nav a{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff}
+  .nav a.active{border-color:var(--mark)}
+  .content{padding:0 20px 60px}
+  .region{padding-left:34px}
+  .region-head::before{left:-30px}
+  .entry::before{left:-30px}
+  .region::before{left:6px}
+  .footer,#noresults{margin-left:0;padding-left:34px}
+}
+@media print{
+  .sidebar{display:none}
+  .layout{display:block}
+  body{background:#fff}
+  .region{break-inside:avoid-page}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <p class="brand">The Backend Atlas</p>
+  <p class="brand-sub">14 regions · 111 entries</p>
+  <input id="q" type="search" placeholder="filter entries… (esc clears)" aria-label="Filter entries">
+  <p id="count">111 entries</p>
+  <p class="nav-label">Regions</p>
+  <nav class="nav" aria-label="Atlas regions">
+    <a href="#r01"><span class="n">01</span>Traffic &amp; the Edge</a>
+    <a href="#r02"><span class="n">02</span>Caching &amp; Delivery</a>
+    <a href="#r03"><span class="n">03</span>Networking &amp; Protocols</a>
+    <a href="#r04"><span class="n">04</span>Resilience Patterns</a>
+    <a href="#r05"><span class="n">05</span>Async &amp; Messaging</a>
+    <a href="#r06"><span class="n">06</span>The Data Layer</a>
+    <a href="#r07"><span class="n">07</span>Distributed Systems</a>
+    <a href="#r08"><span class="n">08</span>Runtime &amp; Performance</a>
+    <a href="#r09"><span class="n">09</span>Scaling</a>
+    <a href="#r10"><span class="n">10</span>Shipping Code</a>
+    <a href="#r11"><span class="n">11</span>Releasing Safely</a>
+    <a href="#r12"><span class="n">12</span>Observability</a>
+    <a href="#r13"><span class="n">13</span>Security</a>
+    <a href="#r14"><span class="n">14</span>Reliability &amp; Operations</a>
+  </nav>
+</aside>
+
+<div class="content">
+
+<header class="hero">
+  <p class="kicker">Field Atlas · Backend Systems</p>
+  <h1>The Backend Atlas</h1>
+  <p class="sub">111 concepts, from rate limiting to postmortems, mapped as one continuous route through 14 regions of production infrastructure. Every entry answers four questions: what it is, why it exists, how it works, and where it bites.</p>
+  <p class="hero-meta">14 regions · 111 stations · compiled July 2026</p>
+  <p class="journey"><b>THE LIFE OF A REQUEST —</b> client → <a href="#dns">DNS</a> → <a href="#cdn">CDN</a> → <a href="#load-balancing">load balancer</a> → <a href="#api-gateways">gateway</a> → your service ⇄ <a href="#caching">cache</a> · <a href="#message-queues">queue</a> · <a href="#r06">database</a> — watched by <a href="#r12">observability</a>, guarded by <a href="#r13">security</a>, rehearsed for failure in <a href="#r14">operations</a>.</p>
+</header>
+
+<main id="atlas">
+<section class="region" id="r01">
+  <div class="region-head"><span class="rnum">REGION 01</span><h2>Traffic &amp; the Edge</h2></div>
+  <p class="region-intro">Where every request begins: the machinery that receives, routes, and protects traffic before it ever touches your code.</p>
+  <div class="entries">
+
+<article class="entry" id="rate-limiting" data-tags="throttling 429 token bucket leaky bucket sliding window quota abuse">
+<div class="entry-head"><span class="num">01.01</span><h3>Rate Limiting</h3></div>
+<p class="lede">Capping how many requests a client may make in a window, so no single caller can exhaust the system.</p>
+<p>It exists because traffic is adversarial even when nobody is malicious: a buggy retry loop, a scraper, or one enthusiastic tenant can starve everyone else. The classic algorithms trade precision for cost. A <em>fixed window</em> (100 requests per minute) is trivial but allows a 200-request burst straddling the boundary. A <em>sliding window</em> smooths that out. A <em>token bucket</em> refills capacity at a steady rate but lets tokens accumulate, permitting short bursts — usually what you want. A <em>leaky bucket</em> drains at a constant rate, smoothing output. Limits are keyed by IP, API key, user, or tenant, enforced at the gateway or middleware, and rejected requests get <code>429 Too Many Requests</code> plus a <code>Retry-After</code> header.</p>
+<p>Where it bites: distributed enforcement needs a shared counter (usually Redis) and is only approximate; per-node limits silently multiply by instance count behind a load balancer; and clients that retry aggressively on 429 turn a limit into an amplifier — pair it with backoff.</p>
+<p class="seealso">↳ see also <a href="#api-gateways">API Gateways</a> · <a href="#exponential-backoff">Exponential Backoff</a> · <a href="#backpressure">Backpressure</a> · <a href="#ddos">DDoS Protection</a></p>
+</article>
+
+<article class="entry" id="load-balancing" data-tags="l4 l7 round robin least connections consistent hashing nginx haproxy envoy alb health">
+<div class="entry-head"><span class="num">01.02</span><h3>Load Balancing</h3></div>
+<p class="lede">Spreading incoming traffic across many instances so no one machine is the bottleneck or the single point of failure.</p>
+<p>Two layers matter. <em>L4</em> balancers work on TCP connections — fast, protocol-blind. <em>L7</em> balancers understand HTTP, so they can route by path or header, retry failed requests, and terminate TLS. Distribution algorithms range from round-robin and weighted round-robin, to least-connections (better when request costs vary), to latency-aware schemes like peak-EWMA, to <em>consistent hashing</em> when you want the same key to reach the same backend (cache locality, sticky sessions). Health checks continuously eject unhealthy backends; connection draining lets an instance finish in-flight requests before removal during deploys.</p>
+<p>Where it bites: the balancer itself is a failure domain (run redundant pairs); long-lived HTTP/2 or gRPC connections pin traffic to whichever backends existed at connect time, producing uneven load that round-robin can't fix. Nginx, HAProxy, Envoy, and cloud ALBs/NLBs are the standard tools.</p>
+<p class="seealso">↳ see also <a href="#reverse-proxies">Reverse Proxies</a> · <a href="#health-checks">Health Checks</a> · <a href="#sharding">Sharding</a> · <a href="#horizontal-scaling">Horizontal Scaling</a></p>
+</article>
+
+<article class="entry" id="reverse-proxies" data-tags="nginx envoy caddy haproxy tls termination buffering forward proxy">
+<div class="entry-head"><span class="num">01.03</span><h3>Reverse Proxies</h3></div>
+<p class="lede">A server that sits in front of your servers, accepting requests on their behalf — the universal building block of the edge.</p>
+<p>A <em>forward</em> proxy acts for clients; a <em>reverse</em> proxy acts for servers. Putting one in front of your app buys a remarkable amount for free: TLS termination in one place, gzip/brotli compression, response caching, request buffering (a slow mobile client trickling bytes ties up the proxy's cheap connection instead of your expensive application thread), header normalization, IP filtering, and topology hiding — clients never learn how many app servers exist or where. Nginx, HAProxy, Envoy, and Caddy dominate.</p>
+<p>The useful mental model: load balancers, API gateways, CDN edges, service-mesh sidecars, and Kubernetes ingress controllers are all reverse proxies with specialized job descriptions. Learn the base class once and the rest are configuration. The classic bite: the proxy adds a hop, so misconfigured timeouts or buffer sizes at the proxy layer produce mysterious 502/504 errors that the application never even sees.</p>
+<p class="seealso">↳ see also <a href="#load-balancing">Load Balancing</a> · <a href="#api-gateways">API Gateways</a> · <a href="#tls">TLS</a> · <a href="#timeouts">Timeouts</a></p>
+</article>
+
+<article class="entry" id="api-gateways" data-tags="kong apigee routing auth aggregation north south service mesh front door">
+<div class="entry-head"><span class="num">01.04</span><h3>API Gateways</h3></div>
+<p class="lede">The single front door for your APIs: one place to authenticate, rate-limit, route, and shape every request before it reaches a service.</p>
+<p>In a microservices world, without a gateway every service reimplements auth, throttling, and logging — and clients must know your internal topology. The gateway centralizes the cross-cutting layer: verifying JWTs or OAuth tokens, enforcing per-key rate limits, routing <code>/orders</code> to the orders service, rewriting or versioning requests, aggregating several backend calls into one client response, and emitting uniform access logs. Kong, Apigee, AWS API Gateway, and Envoy-based gateways are typical. The distinction worth knowing: gateways handle <em>north–south</em> traffic (outside world in), while service meshes handle <em>east–west</em> (service to service).</p>
+<p>Where it bites: gateways attract business logic like lint. Once request transformation grows into orchestration, you've built an accidental monolith that every team deploys through. Keep it thin — policy, not logic.</p>
+<p class="seealso">↳ see also <a href="#rate-limiting">Rate Limiting</a> · <a href="#oauth">OAuth</a> · <a href="#service-discovery">Service Discovery</a> · <a href="#reverse-proxies">Reverse Proxies</a></p>
+</article>
+
+  </div>
+</section>
+
+<section class="region" id="r02">
+  <div class="region-head"><span class="rnum">REGION 02</span><h2>Caching &amp; Content Delivery</h2></div>
+  <p class="region-intro">Storing answers closer to the asker — the cheapest performance win in computing, and the source of its hardest bug.</p>
+  <div class="entries">
+
+<article class="entry" id="caching" data-tags="redis memcached cache aside write through write behind ttl lru stampede hit ratio">
+<div class="entry-head"><span class="num">02.01</span><h3>Caching</h3></div>
+<p class="lede">Keeping a copy of expensive answers so the next request gets them cheaply — trading freshness for speed.</p>
+<p>Caches exist at every layer: browser, CDN, gateway, in-process memory, Redis/Memcached, and the database's own buffer pool. The value is the <em>hit ratio</em>: a 99% hit rate means your origin sees 1% of traffic. The main write patterns: <em>cache-aside</em> (app checks cache, on miss loads from DB and populates — the default), <em>read-through</em> (cache loads for you), <em>write-through</em> (writes go to cache and store together — consistent, slower writes), and <em>write-behind</em> (write to cache, flush later — fast, but a crash loses data). Eviction is LRU/LFU plus TTLs.</p>
+<p>Where it bites: the <em>cache stampede</em>. A hot key expires and ten thousand concurrent requests all miss and hit the database at once. Defenses: request coalescing (one flight fetches, the rest wait — Go's singleflight), jittered TTLs so keys don't expire together, and serving stale content while revalidating in the background.</p>
+<p class="seealso">↳ see also <a href="#cache-invalidation">Cache Invalidation</a> · <a href="#cdn">CDN</a> · <a href="#edge-caching">Edge Caching</a> · <a href="#read-replicas">Read Replicas</a></p>
+</article>
+
+<article class="entry" id="cdn" data-tags="cloudflare fastly cloudfront akamai pop anycast origin shield edge static assets">
+<div class="entry-head"><span class="num">02.02</span><h3>CDN</h3></div>
+<p class="lede">A geographically distributed fleet of caches that serves content from a point of presence near the user instead of your distant origin.</p>
+<p>Physics is the motivation: a round trip across an ocean costs 100+ ms no matter how fast your code is. CDNs (Cloudflare, Fastly, CloudFront, Akamai) run hundreds of PoPs, use anycast routing so users reach the nearest one, and cache your responses there. An <em>origin shield</em> — a designated mid-tier cache — collapses misses from many PoPs into one origin fetch. Best practice for assets: fingerprinted filenames (<code>app.9f3ab2.js</code>) cached effectively forever, while HTML gets short TTLs. Signed URLs gate private content. A CDN also absorbs volumetric DDoS by sheer distributed capacity.</p>
+<p>Where it bites: the cache key. Responses are keyed by URL plus selected headers; forgetting to normalize query-string order or accidentally varying on <code>Cookie</code> quietly drops your hit rate to nothing — or worse, serves one user's page to another.</p>
+<p class="seealso">↳ see also <a href="#edge-caching">Edge Caching</a> · <a href="#cache-invalidation">Cache Invalidation</a> · <a href="#ddos">DDoS Protection</a> · <a href="#dns">DNS</a></p>
+</article>
+
+<article class="entry" id="edge-caching" data-tags="cache control headers etag vary stale while revalidate surrogate keys max-age s-maxage">
+<div class="entry-head"><span class="num">02.03</span><h3>Edge Caching</h3></div>
+<p class="lede">The craft of steering CDN and shared caches with HTTP itself — headers are the control plane.</p>
+<p><code>Cache-Control</code> does the heavy lifting: <code>max-age</code> for browsers, <code>s-maxage</code> for shared caches, <code>public</code>/<code>private</code>, <code>no-store</code> for the truly uncacheable, and <code>immutable</code> for fingerprinted assets. <code>ETag</code> plus <code>If-None-Match</code> lets a cache revalidate cheaply — a <code>304 Not Modified</code> costs headers, not body. The modern workhorses are <code>stale-while-revalidate</code> (serve the stale copy instantly, refresh in the background) and <code>stale-if-error</code> (a down origin degrades to slightly-old content instead of an error page). Surrogate keys/cache tags let you purge "everything about product 123" precisely.</p>
+<p>Where it bites: <code>Vary</code>. It splits the cache by the named header, and <code>Vary: Cookie</code> on a site where every user has a session cookie means a hit rate of approximately zero. Personalize at the edge with edge functions, or split cacheable shell from personalized data.</p>
+<p class="seealso">↳ see also <a href="#cdn">CDN</a> · <a href="#caching">Caching</a> · <a href="#http2-http3">HTTP/2 &amp; HTTP/3</a></p>
+</article>
+
+<article class="entry" id="cache-invalidation" data-tags="purge ttl versioned keys cache busting stale two hard things">
+<div class="entry-head"><span class="num">02.04</span><h3>Cache Invalidation</h3></div>
+<p class="lede">Making caches forget stale data when the truth changes — famously one of the two hard things in computer science.</p>
+<p>Four workable strategies, in rising order of precision and effort. <em>TTL expiry</em>: do nothing, accept bounded staleness — simple and self-healing. <em>Explicit purge</em>: on write, delete or update the affected keys — precise, but the write path must know every cache that might hold the data, and missing one layer is the classic bug. <em>Versioned keys</em>: put a version or content hash in the key or URL (<code>user:42:v7</code>, fingerprinted assets), so "invalidation" is just writing a new key and letting the old one age out — this converts a hard consistency problem into garbage collection. <em>Event-driven</em>: publish change events and let cache layers subscribe.</p>
+<p>Where it bites: layered caches with different lifetimes. The CDN purged, but the browser's <code>max-age</code> hasn't elapsed; Redis updated, but an in-process memo map didn't. Also mind the mass purge: invalidating a million keys at once invites a stampede — stagger it.</p>
+<p class="seealso">↳ see also <a href="#caching">Caching</a> · <a href="#pub-sub">Pub/Sub</a> · <a href="#eventual-consistency">Eventual Consistency</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r03">
+  <div class="region-head"><span class="rnum">REGION 03</span><h2>Networking &amp; Protocols</h2></div>
+  <p class="region-intro">The wire itself: how bytes move, how names resolve, and the contracts that let machines keep talking as they change.</p>
+  <div class="entries">
+
+<article class="entry" id="dns" data-tags="domain name system resolver a record cname ttl route53 geodns propagation">
+<div class="entry-head"><span class="num">03.01</span><h3>DNS</h3></div>
+<p class="lede">The internet's phonebook: translating names into addresses through a globally distributed, heavily cached hierarchy.</p>
+<p>A lookup walks the tree: your recursive resolver asks a root server, which points to the <code>.com</code> TLD servers, which point to your domain's authoritative servers, which answer. Record types you'll actually use: <code>A</code>/<code>AAAA</code> (IPv4/IPv6 address), <code>CNAME</code> (alias), <code>MX</code> (mail), <code>TXT</code> (verification, SPF), <code>NS</code> (delegation). Every record carries a TTL, and TTL is the core trade-off: long TTLs mean fewer lookups but slow failover; short TTLs mean agility at the cost of query volume. "DNS propagation" is a myth — nothing propagates; old cached answers simply haven't expired yet. Managed DNS adds routing policies: geolocation, latency-based, weighted, and health-checked failover.</p>
+<p>Where it bites: DNS as a failover lever is slow and unreliable — OS and application caches, plus resolvers that ignore your TTL, mean traffic keeps flowing to a dead IP for minutes. Prefer failover at the load balancer or anycast layer when seconds matter.</p>
+<p class="seealso">↳ see also <a href="#failover">Failover</a> · <a href="#service-discovery">Service Discovery</a> · <a href="#cdn">CDN</a></p>
+</article>
+
+<article class="entry" id="tcp-vs-udp" data-tags="transport handshake reliable datagram quic streaming packet loss congestion">
+<div class="entry-head"><span class="num">03.02</span><h3>TCP vs UDP</h3></div>
+<p class="lede">The two transport personalities: TCP promises ordered, reliable delivery at a latency cost; UDP promises nothing and is fast about it.</p>
+<p>TCP opens with a three-way handshake, numbers every byte, acknowledges receipt, retransmits losses, delivers strictly in order, and backs off under congestion. That machinery is why the web works — and why it costs round trips before the first byte and stalls everything behind one lost packet (head-of-line blocking). UDP is a stamped envelope: fire a datagram, hope. No connection, no ordering, no retransmission — which is exactly right for DNS queries, live video, and games, where a late packet is worthless anyway.</p>
+<p>The modern twist: QUIC, the transport under HTTP/3, is built on UDP precisely to escape TCP's rigidity — it reimplements reliability per-stream in userspace, so one lost packet no longer stalls unrelated streams. Choose by asking what loss costs you: if a stale update is useless, UDP-style; if every byte matters, TCP-style.</p>
+<p class="seealso">↳ see also <a href="#http2-http3">HTTP/2 &amp; HTTP/3</a> · <a href="#websockets">WebSockets</a> · <a href="#latency">Latency</a></p>
+</article>
+
+<article class="entry" id="http2-http3" data-tags="quic multiplexing hpack head of line blocking binary framing 0-rtt connection migration">
+<div class="entry-head"><span class="num">03.03</span><h3>HTTP/2 &amp; HTTP/3</h3></div>
+<p class="lede">Two generations of fixing the same problem: getting many requests over one connection without them blocking each other.</p>
+<p>HTTP/1.1 needed one request in flight per connection, so browsers opened six and developers sprite-sheeted images. HTTP/2 multiplexes many streams over a single TCP connection using binary frames, and compresses headers with HPACK. One problem survived: TCP itself delivers in order, so a single lost packet stalls <em>every</em> stream on the connection — head-of-line blocking moved down a layer. HTTP/3 solves it by replacing TCP with QUIC over UDP: streams recover losses independently, TLS 1.3 is built into the handshake (fewer round trips to first byte, 0-RTT on resumption), and connection IDs let a session survive your phone switching from Wi-Fi to cellular.</p>
+<p>A historical footnote worth knowing: HTTP/2 server push looked clever and is effectively dead — browsers removed it. Preload hints and early hints won instead.</p>
+<p class="seealso">↳ see also <a href="#tcp-vs-udp">TCP vs UDP</a> · <a href="#grpc">gRPC</a> · <a href="#tls">TLS</a></p>
+</article>
+
+<article class="entry" id="grpc" data-tags="protobuf rpc streaming deadlines codegen http2 protocol buffers services">
+<div class="entry-head"><span class="num">03.04</span><h3>gRPC</h3></div>
+<p class="lede">A high-performance RPC framework: typed contracts in Protocol Buffers, transported over HTTP/2, with code generation in every major language.</p>
+<p>You define services and messages in a <code>.proto</code> file; the toolchain generates clients and servers, so calling a remote service feels like calling a function — with compile-time type checking across team boundaries. Binary protobuf encoding is far smaller and faster to parse than JSON. Four call shapes: unary, server-streaming, client-streaming, and bidirectional streaming. Two production-grade details built in: <em>deadlines</em> propagate down the call chain (a 2-second budget shrinks with each hop, so nobody works on a request the caller already abandoned) and standardized status codes make retry policies uniform.</p>
+<p>Where it bites: binary means you can't just curl and read it (use grpcurl); browsers can't speak native gRPC (grpc-web or a gateway translates); and schema evolution has rules — field numbers are forever, never reuse or renumber them.</p>
+<p class="seealso">↳ see also <a href="#http2-http3">HTTP/2 &amp; HTTP/3</a> · <a href="#api-versioning">API Versioning</a> · <a href="#timeouts">Timeouts</a></p>
+</article>
+
+<article class="entry" id="websockets" data-tags="full duplex realtime socket.io upgrade ping pong sticky sessions chat live">
+<div class="entry-head"><span class="num">03.05</span><h3>WebSockets</h3></div>
+<p class="lede">A persistent, full-duplex channel between client and server — either side can send at any time, no request required.</p>
+<p>The connection starts life as an HTTP request with an <code>Upgrade</code> header, then switches to a framed message protocol over the same socket. That makes it the tool for chat, multiplayer games, live dashboards, and collaborative editing, where the server must push instantly and the client talks back. The price is statefulness: each open socket lives on one specific server, so scaling means either sticky routing or — the usual answer — a pub/sub backplane (Redis, NATS) so any server can deliver a message to a socket held by another. You also own the liveness problem: heartbeat ping/pong frames to detect dead connections, plus client reconnect-with-backoff logic.</p>
+<p>Where it bites: proxies and load balancers with short idle timeouts silently kill quiet sockets; and a deploy that restarts servers disconnects everyone at once — plan for the reconnect stampede.</p>
+<p class="seealso">↳ see also <a href="#sse">Server-Sent Events</a> · <a href="#long-polling">Long Polling</a> · <a href="#pub-sub">Pub/Sub</a></p>
+</article>
+
+<article class="entry" id="long-polling" data-tags="polling comet hold request realtime fallback http">
+<div class="entry-head"><span class="num">03.06</span><h3>Long Polling</h3></div>
+<p class="lede">Faking server push over plain HTTP: the client asks, the server holds the request open until it has news or times out, the client immediately asks again.</p>
+<p>Regular polling every N seconds wastes requests and adds up to N seconds of latency. Long polling fixes both: the request just <em>waits</em> at the server until an event arrives, so delivery is near-instant and empty responses are rare. It works through every proxy, firewall, and ancient browser ever made, which is why it survives as the universal fallback beneath fancier transports.</p>
+<p>Where it bites: every waiting client is a held connection consuming server resources — thread-per-request servers suffer most, event-loop servers cope. Timeouts must be tuned below whatever intermediary kills idle connections. And when the server restarts, every client reconnects simultaneously. If you only need server→client, Server-Sent Events is cleaner; if you need both directions constantly, WebSockets.</p>
+<p class="seealso">↳ see also <a href="#sse">Server-Sent Events</a> · <a href="#websockets">WebSockets</a> · <a href="#timeouts">Timeouts</a></p>
+</article>
+
+<article class="entry" id="sse" data-tags="eventsource text/event-stream streaming one way notifications llm tokens reconnect">
+<div class="entry-head"><span class="num">03.07</span><h3>Server-Sent Events</h3></div>
+<p class="lede">A one-way, server-to-client event stream over ordinary HTTP — the simplest way to push, when the client only needs to listen.</p>
+<p>The server responds with <code>Content-Type: text/event-stream</code> and keeps writing <code>data:</code> lines; the browser's built-in <code>EventSource</code> API receives them as events. Two features come free that WebSockets make you build: automatic reconnection, and resume — the browser sends the <code>Last-Event-ID</code> it saw, so the server can replay what was missed. Because it's plain HTTP, it traverses proxies, works with standard auth, and needs no special server infrastructure. It's the natural transport for notification feeds, live scores, progress updates — and streaming LLM tokens, which is why you're likely reading SSE output right now.</p>
+<p>Where it bites: it's strictly one-way (client→server goes over normal requests); and on HTTP/1.1, browsers cap ~6 connections per origin, which a few open streams can exhaust — HTTP/2 multiplexing dissolves that limit.</p>
+<p class="seealso">↳ see also <a href="#websockets">WebSockets</a> · <a href="#long-polling">Long Polling</a> · <a href="#http2-http3">HTTP/2 &amp; HTTP/3</a></p>
+</article>
+
+<article class="entry" id="webhooks" data-tags="callback hmac signature stripe github events push api reverse retry">
+<div class="entry-head"><span class="num">03.08</span><h3>Webhooks</h3></div>
+<p class="lede">APIs in reverse: instead of you polling a provider for changes, the provider POSTs events to a URL you register.</p>
+<p>Payment succeeded, PR merged, message received — the provider calls you. The receiving side has a standard discipline. <em>Verify authenticity</em>: check the HMAC signature (computed over the raw body with a shared secret) and a timestamp to block replays — anyone on the internet can POST to your URL. <em>Acknowledge fast</em>: return 2xx immediately and process asynchronously via a queue; slow handlers cause provider timeouts and duplicate deliveries. <em>Expect at-least-once</em>: providers retry with backoff, so handlers must be idempotent, deduplicating on the event ID.</p>
+<p>Where it bites: silent failure. If your endpoint is down past the provider's retry window, events are simply gone — reconcile periodically by polling, and use the provider's redelivery dashboard. When you're the <em>sender</em>, offer all the same: signatures, retries, event IDs, and a redelivery tool.</p>
+<p class="seealso">↳ see also <a href="#idempotency">Idempotency</a> · <a href="#message-queues">Message Queues</a> · <a href="#retries">Retries</a></p>
+</article>
+
+<article class="entry" id="api-versioning" data-tags="v1 v2 breaking changes deprecation sunset header media type evolution">
+<div class="entry-head"><span class="num">03.09</span><h3>API Versioning</h3></div>
+<p class="lede">Evolving an API without breaking the clients you can't update — versioning the contract, not the code.</p>
+<p>Three placement styles: in the URL (<code>/v2/orders</code> — explicit, cacheable, visible in logs), in a header or media type (cleaner URLs, less discoverable), or no explicit version at all with a strict additive-only policy — common for internal APIs and idiomatic in GraphQL. The rules that matter are about change, not placement: adding optional fields or new endpoints is safe; removing fields, renaming, changing types, or altering semantics is breaking and demands a new version. Retiring an old version is a process: announce, mark with deprecation/<code>Sunset</code> headers, watch telemetry for who still calls it, nudge the stragglers, then remove.</p>
+<p>Where it bites: maintaining N versions means N behaviors to test and secure forever. Keep the window small (two live versions is sane), and design additively from day one so major versions stay rare.</p>
+<p class="seealso">↳ see also <a href="#semver">Semantic Versioning</a> · <a href="#grpc">gRPC</a> · <a href="#schema-versioning">Schema Versioning</a></p>
+</article>
+
+<article class="entry" id="semver" data-tags="major minor patch caret tilde ranges breaking lockfile npm">
+<div class="entry-head"><span class="num">03.10</span><h3>Semantic Versioning</h3></div>
+<p class="lede">MAJOR.MINOR.PATCH — a three-number promise about what kind of change a release contains.</p>
+<p>Bump MAJOR for breaking changes, MINOR for backward-compatible additions, PATCH for fixes. The point is machine-readable risk: package managers use ranges like <code>^1.4.0</code> (any compatible 1.x) or <code>~1.4.0</code> (patches only) to pull upgrades automatically — safely, <em>if</em> maintainers keep the promise. Special case: <code>0.x</code> versions promise nothing; anything may break.</p>
+<p>Where it bites: semver is a social contract, not a proof. Minor releases break things in practice — an "internal" function someone depended on, a subtle behavior change — which is why lockfiles exist: they pin the exact resolved dependency graph so builds are reproducible regardless of what ranges say. Treat semver as the author's <em>intent</em>, lockfiles as your <em>defense</em>, and a changelog plus deprecation policy as the human-readable half of the promise.</p>
+<p class="seealso">↳ see also <a href="#dependency-hell">Dependency Hell</a> · <a href="#api-versioning">API Versioning</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r04">
+  <div class="region-head"><span class="rnum">REGION 04</span><h2>Resilience Patterns</h2></div>
+  <p class="region-intro">Everything fails sometimes. These patterns decide whether a failure stays a blip or becomes an outage.</p>
+  <div class="entries">
+
+<article class="entry" id="timeouts" data-tags="deadline budget connect timeout hang resource exhaustion">
+<div class="entry-head"><span class="num">04.01</span><h3>Timeouts</h3></div>
+<p class="lede">The maximum time you'll wait for a remote call — the single most important resilience setting, and the most commonly missing one.</p>
+<p>Without a timeout, a call to a dead dependency waits forever. Threads, connections, and memory pile up behind it, your service exhausts its own resources, and the failure climbs the stack — one slow database can take down every service above it. Set timeouts from the callee's <em>measured</em> latency (p99 plus headroom), not from intuition, and layer them: connection timeout, per-request timeout, total-operation timeout. In deep call chains, propagate a <em>deadline</em> instead of fixed values — gRPC does this natively — so a 2-second budget shrinks hop by hop and nobody computes an answer the user already gave up on.</p>
+<p>Where it bites both ways: too long and you get resource exhaustion during incidents; too short and you manufacture false failures that trigger retries, adding load exactly when the dependency is struggling. Revisit timeouts whenever latency profiles change.</p>
+<p class="seealso">↳ see also <a href="#retries">Retries</a> · <a href="#circuit-breakers">Circuit Breakers</a> · <a href="#p99">P99 Latency</a></p>
+</article>
+
+<article class="entry" id="retries" data-tags="retry storm transient failure amplification idempotent budget">
+<div class="entry-head"><span class="num">04.02</span><h3>Retries</h3></div>
+<p class="lede">Trying a failed call again to ride out transient faults — a powerful tool that, misused, multiplies load precisely when the system is sickest.</p>
+<p>Networks blip, pods restart, packets drop; a single retry converts most of these into invisible non-events. But retries are amplifiers: if three layers each retry three times, one user click becomes up to 27 requests hammering a struggling dependency — the <em>retry storm</em> that turns a wobble into an outage. The discipline: retry only idempotent operations (or use idempotency keys), cap attempts (2–3), always add backoff with jitter, honor <code>Retry-After</code>, and never retry on errors that can't succeed differently (validation failures, 4xx business errors). Mature systems add <em>retry budgets</em> — retries may be at most, say, 10% of request volume — so retrying degrades gracefully instead of exponentially.</p>
+<p class="seealso">↳ see also <a href="#exponential-backoff">Exponential Backoff</a> · <a href="#idempotency">Idempotency</a> · <a href="#timeouts">Timeouts</a> · <a href="#circuit-breakers">Circuit Breakers</a></p>
+</article>
+
+<article class="entry" id="exponential-backoff" data-tags="jitter thundering herd wait doubling full jitter retry delay">
+<div class="entry-head"><span class="num">04.03</span><h3>Exponential Backoff</h3></div>
+<p class="lede">Waiting longer after each failed attempt — 1s, 2s, 4s, 8s — so a recovering dependency gets air instead of a beating.</p>
+<p>Immediate retries against an overloaded service just keep it overloaded. Doubling the wait (up to a cap) spreads pressure over time and matches the intuition that a service down for 10 seconds probably needs more than 50 milliseconds of mercy. The essential companion is <em>jitter</em>: if a thousand clients fail at the same moment and all wait exactly 2 seconds, they return as a synchronized wave — a thundering herd — and knock the service over again on schedule. Randomizing the wait (the well-known "full jitter" variant: sleep a random amount between zero and the current cap) decorrelates them into a gentle drizzle.</p>
+<p>You'll find backoff-with-jitter everywhere once you look: TCP retransmission, DNS resolvers, cloud SDKs, queue redelivery policies. If you write a retry loop by hand, this is the shape it must have.</p>
+<p class="seealso">↳ see also <a href="#retries">Retries</a> · <a href="#rate-limiting">Rate Limiting</a> · <a href="#caching">Caching</a></p>
+</article>
+
+<article class="entry" id="idempotency" data-tags="idempotency key stripe duplicate exactly once dedupe safe retry">
+<div class="entry-head"><span class="num">04.04</span><h3>Idempotency</h3></div>
+<p class="lede">Designing operations so that doing them twice has the same effect as doing them once — the property that makes retries and redelivery safe.</p>
+<p>Distributed systems cannot cheaply guarantee exactly-once delivery, so duplicates <em>will</em> happen: a client retries after a timeout (did the first attempt land?), a queue redelivers an unacknowledged message. If the operation is "set status to shipped," duplicates are harmless. If it's "charge the card," they're a lawsuit. Reads, <code>PUT</code>, and <code>DELETE</code> are naturally idempotent; <code>POST</code>-style creation needs help: the client sends an <code>Idempotency-Key</code> header (a UUID per logical operation), the server stores the key with the outcome, and replays with the same key return the stored result instead of re-executing — the pattern Stripe made famous. In message consumers, deduplicate on a message or business ID before processing.</p>
+<p>Design habit: prefer absolute writes ("set balance to X", "ensure row exists") over relative ones ("increment by 5") — the former are idempotent by construction.</p>
+<p class="seealso">↳ see also <a href="#retries">Retries</a> · <a href="#message-queues">Message Queues</a> · <a href="#webhooks">Webhooks</a></p>
+</article>
+
+<article class="entry" id="circuit-breakers" data-tags="open closed half open fail fast fallback resilience4j hystrix outlier">
+<div class="entry-head"><span class="num">04.05</span><h3>Circuit Breakers</h3></div>
+<p class="lede">A state machine that stops calling a failing dependency, failing fast instead of waiting — protection for the caller and breathing room for the callee.</p>
+<p>Named after the electrical device, it has three states. <em>Closed</em>: normal operation, counting recent failures. When failures cross a threshold (say, 50% of the last 20 calls), it trips to <em>open</em>: calls fail immediately without touching the dependency — no threads parked on timeouts, no extra load on something already drowning. After a cooldown it goes <em>half-open</em>: a few probe requests pass through; success closes the circuit, failure reopens it. Run one breaker per dependency, and pair each with a fallback — cached data, a default, a degraded feature — because "fail fast" still needs an answer for the user. resilience4j, Polly, and Envoy's outlier ejection are the standard implementations.</p>
+<p>Where it bites: thresholds tuned wrong. Too sensitive and normal blips cause flapping outages of your own making; too dull and the breaker never helps.</p>
+<p class="seealso">↳ see also <a href="#timeouts">Timeouts</a> · <a href="#retries">Retries</a> · <a href="#backpressure">Backpressure</a></p>
+</article>
+
+<article class="entry" id="backpressure" data-tags="load shedding bounded queue overload flow control 503 reject slow consumer">
+<div class="entry-head"><span class="num">04.06</span><h3>Backpressure</h3></div>
+<p class="lede">When producers outpace consumers, pushing the pressure back upstream — instead of buffering until something bursts.</p>
+<p>Every overload ends one of three ways: the producer slows down, work gets dropped, or the consumer dies. Backpressure chooses deliberately. The unmanaged default — unbounded buffering — is the worst of all: queues grow, every queued item waits longer (latency explodes), memory fills, and the process dies having helped no one. Healthy systems use <em>bounded</em> queues and, when full, either signal upstream to slow down (TCP's flow control is exactly this; reactive-streams libraries expose demand signals) or <em>shed load</em> explicitly: reject early with <code>429</code>/<code>503</code> plus <code>Retry-After</code>, ideally dropping low-priority work first.</p>
+<p>The counterintuitive lesson: a service that quickly rejects 20% of requests during a spike is healthier than one that accepts everything and times out on 100%. Degrade predictably, on purpose, at the front door.</p>
+<p class="seealso">↳ see also <a href="#rate-limiting">Rate Limiting</a> · <a href="#message-queues">Message Queues</a> · <a href="#autoscaling">Autoscaling</a> · <a href="#throughput">Throughput</a></p>
+</article>
+
+<article class="entry" id="service-discovery" data-tags="consul etcd eureka registry dns kubernetes services coredns registration">
+<div class="entry-head"><span class="num">04.07</span><h3>Service Discovery</h3></div>
+<p class="lede">How services find each other's current addresses when instances are cattle — appearing, dying, and moving with every deploy and scale event.</p>
+<p>Hardcoded IPs died with static servers. The replacement is a <em>registry</em>: instances register themselves (or are registered by the platform) with address, port, and health status — Consul, etcd, Eureka, ZooKeeper are the classic stores. Two consumption styles: <em>client-side</em> discovery, where the caller queries the registry and picks an instance itself (smart clients, one less hop), and <em>server-side</em>, where callers hit a stable virtual address and a load balancer or DNS layer resolves it — this is what Kubernetes gives you for free: a <code>Service</code> is a stable VIP plus DNS name (via CoreDNS) balancing over healthy pods.</p>
+<p>Where it bites: staleness. Instances that crash without deregistering leave ghosts; health checks must prune them fast. And DNS-based discovery fights client-side caching — a resolver honoring a 60-second TTL is 60 seconds behind reality.</p>
+<p class="seealso">↳ see also <a href="#load-balancing">Load Balancing</a> · <a href="#kubernetes">Kubernetes</a> · <a href="#health-checks">Health Checks</a> · <a href="#dns">DNS</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r05">
+  <div class="region-head"><span class="rnum">REGION 05</span><h2>Async &amp; Messaging</h2></div>
+  <p class="region-intro">Decoupling work from requests: queues, events, and workflows that keep going when the machines beneath them don't.</p>
+  <div class="entries">
+
+<article class="entry" id="message-queues" data-tags="rabbitmq sqs kafka ack visibility timeout consumer worker buffer at least once">
+<div class="entry-head"><span class="num">05.01</span><h3>Message Queues</h3></div>
+<p class="lede">A durable buffer between producers and consumers: work goes in, workers take it out — on their own schedule, at their own pace.</p>
+<p>Three superpowers come from that indirection. <em>Decoupled availability</em>: the producer succeeds even while the consumer is down; work waits. <em>Spike smoothing</em>: a traffic burst becomes queue depth, not dropped requests. <em>Work distribution</em>: many competing consumers drain one queue in parallel. The core mechanics: a consumer receives a message, processes it, then <em>acknowledges</em>; unacked messages (crashed worker, timeout — SQS calls it the visibility timeout) are redelivered. That yields at-least-once delivery, which is why consumers must be idempotent. Ordering is typically not guaranteed with concurrent consumers; Kafka's model — a partitioned, replayable log with consumer groups — guarantees order <em>within</em> a partition.</p>
+<p>Where it bites: queue depth is your early-warning gauge — alert on it. A quietly growing queue means consumers can't keep up, and the failure will surface hours later as staleness, not errors.</p>
+<p class="seealso">↳ see also <a href="#idempotency">Idempotency</a> · <a href="#dlq">Dead Letter Queues</a> · <a href="#backpressure">Backpressure</a> · <a href="#pub-sub">Pub/Sub</a></p>
+</article>
+
+<article class="entry" id="pub-sub" data-tags="publish subscribe fanout topics kafka sns broadcast subscribers decouple">
+<div class="entry-head"><span class="num">05.02</span><h3>Pub/Sub</h3></div>
+<p class="lede">One event, many independent listeners: publishers broadcast to a topic without knowing — or caring — who subscribes.</p>
+<p>The contrast with a queue is who gets the message: a queue delivers each message to <em>one</em> consumer (work distribution); pub/sub delivers each message to <em>every</em> subscription (fan-out). Publish a single <code>OrderPlaced</code> event and the email service, analytics pipeline, inventory system, and fraud checker each receive their own copy through their own subscription — and adding a fifth consumer next quarter requires zero changes to the publisher. That directional ignorance is the point: teams ship independently. Kafka topics with consumer groups, SNS fanning out to SQS queues, Google Pub/Sub, and Redis Streams are the common substrates; delivery is still at-least-once, so the idempotency rule follows the message.</p>
+<p>Where it bites: invisible coupling. Nobody knows all the subscribers anymore, so changing an event's shape breaks strangers — which is why schema governance (next entry, and a registry) matters. Watch per-subscription consumer lag; one slow subscriber can silently fall hours behind.</p>
+<p class="seealso">↳ see also <a href="#message-queues">Message Queues</a> · <a href="#eda">Event-Driven Architecture</a> · <a href="#cache-invalidation">Cache Invalidation</a></p>
+</article>
+
+<article class="entry" id="eda" data-tags="events event sourcing notification state transfer choreography decoupled reactive">
+<div class="entry-head"><span class="num">05.03</span><h3>Event-Driven Architecture</h3></div>
+<p class="lede">Systems that communicate by announcing facts — "OrderPlaced," "PaymentFailed" — rather than issuing commands to each other.</p>
+<p>An event states what happened; it doesn't tell anyone what to do about it. That inversion decouples producers from the growing crowd of reactors. Three escalating patterns: <em>event notification</em> (thin event, interested parties call back for details — simple, but reintroduces coupling through those callbacks), <em>event-carried state transfer</em> (fat events carrying all needed data, so consumers never call home — more autonomy, more duplication), and <em>event sourcing</em> (the events <em>are</em> the database; current state is a replay — perfect audit trail, powerful and operationally demanding). Benefits across all three: loose coupling, natural audit logs, replayability. </p>
+<p>Where it bites: reasoning. "What happens when an order is placed?" now has no single answer — behavior is scattered across subscribers, consistency is eventual, and debugging demands distributed tracing. Event schemas become public APIs: govern them with a registry and compatibility rules.</p>
+<p class="seealso">↳ see also <a href="#pub-sub">Pub/Sub</a> · <a href="#eventual-consistency">Eventual Consistency</a> · <a href="#saga">Saga Pattern</a> · <a href="#tracing">Distributed Tracing</a></p>
+</article>
+
+<article class="entry" id="distributed-transactions" data-tags="two phase commit 2pc xa outbox cdc debezium atomic cross service">
+<div class="entry-head"><span class="num">05.04</span><h3>Distributed Transactions</h3></div>
+<p class="lede">Making one atomic change across multiple services or databases — the thing everyone wants and distributed systems refuse to give cheaply.</p>
+<p>The textbook answer, two-phase commit, has a coordinator ask all participants to <em>prepare</em> (lock and promise), then orders everyone to <em>commit</em>. It works — until the coordinator dies between phases, leaving participants locked and blocked, unable to safely commit or abort. That blocking behavior plus the latency of synchronous consensus is why 2PC is largely avoided across service boundaries. The modern playbook, in order of preference: <em>redesign the boundary</em> so one database owns the invariant (most "distributed transactions" are misplaced service lines); the <em>transactional outbox</em> — write your business row and an event row in the same local transaction, then a relay or change-data-capture tool (Debezium) publishes the event, guaranteeing the write and its announcement succeed or fail together; and for genuinely multi-step business flows, <em>sagas</em>.</p>
+<p class="seealso">↳ see also <a href="#saga">Saga Pattern</a> · <a href="#message-queues">Message Queues</a> · <a href="#eda">Event-Driven Architecture</a></p>
+</article>
+
+<article class="entry" id="saga" data-tags="compensating transaction orchestration choreography temporal step functions workflow rollback">
+<div class="entry-head"><span class="num">05.05</span><h3>Saga Pattern</h3></div>
+<p class="lede">A long-running transaction as a chain of local transactions, each paired with a compensating action that undoes it if a later step fails.</p>
+<p>Book the flight, book the hotel, charge the card. If the card declines, you can't "roll back" the hotel — it's another company's committed transaction — so you run the compensation: cancel the booking. Two coordination styles. <em>Choreography</em>: each service reacts to the previous step's event — no central brain, simple for short chains, spaghetti for long ones ("who cancels what when step 5 of 9 fails?"). <em>Orchestration</em>: a coordinator (a state machine in Temporal, AWS Step Functions, or hand-rolled) explicitly drives steps and compensations — visible, testable, debuggable, with one component to keep honest.</p>
+<p>Where it bites: sagas trade away isolation. Intermediate states are visible to the world — the hotel <em>is</em> booked for a while even though the trip ultimately fails — so design semantics for it (pending states, reserved inventory), and make every step and compensation idempotent, because the messages driving them are at-least-once.</p>
+<p class="seealso">↳ see also <a href="#distributed-transactions">Distributed Transactions</a> · <a href="#idempotency">Idempotency</a> · <a href="#eda">Event-Driven Architecture</a></p>
+</article>
+
+<article class="entry" id="dlq" data-tags="dead letter poison message redrive replay failed messages parking lot">
+<div class="entry-head"><span class="num">05.06</span><h3>Dead Letter Queues</h3></div>
+<p class="lede">A parking lot for messages that keep failing — moved aside after N attempts so one poison message can't jam the whole queue.</p>
+<p>Some messages will never succeed: malformed payload, a bug in the consumer, a reference to deleted data. Without a DLQ you choose between retrying forever (blocking or burning capacity) and dropping silently (losing data). With one, the broker automatically routes a message to the dead-letter queue after a configured attempt count (SQS's <code>maxReceiveCount</code>, RabbitMQ dead-letter exchanges), preserving it with context — the error, attempt count, timestamps — for a human to inspect.</p>
+<p>The operational contract most teams skip: a DLQ is only useful if it's <em>watched</em>. Alert the moment anything lands there, build a replay path so fixed messages can be re-driven into the main queue after the bug is patched, and set retention long enough to survive a long weekend. An unmonitored DLQ is just silent data loss with extra steps.</p>
+<p class="seealso">↳ see also <a href="#message-queues">Message Queues</a> · <a href="#retries">Retries</a> · <a href="#alerting">Alerting</a></p>
+</article>
+
+<article class="entry" id="cron" data-tags="scheduled jobs crontab batch nightly kubernetes cronjob missed run overlap">
+<div class="entry-head"><span class="num">05.07</span><h3>Cron Jobs</h3></div>
+<p class="lede">Work that runs on a clock — nightly reports, cleanup sweeps, digest emails — deceptively simple until you run more than one server.</p>
+<p>The venerable five-field syntax (<code>0 3 * * *</code> = 3:00 AM daily) still rules, whether in crontab, Kubernetes CronJobs, or cloud schedulers. The distributed-era problems: <em>double execution</em> — three app instances each run the 3 AM job unless you elect a single runner or take a distributed lock (K8s <code>concurrencyPolicy</code> handles overlap of the same job); <em>missed runs</em> — the scheduler was down at 3 AM; decide per job whether to catch up or skip; <em>overlap</em> — tonight's run starts while last night's is still grinding. The universal answers: make every job idempotent, so a duplicate or catch-up run is harmless, and instrument the <em>absence</em> — alert when a job <em>didn't</em> run or didn't finish, not merely when it errored.</p>
+<p>Small kindness to your infrastructure: don't schedule everything at :00. Top-of-the-hour stampedes are self-inflicted load spikes — add jitter.</p>
+<p class="seealso">↳ see also <a href="#idempotency">Idempotency</a> · <a href="#distributed-locks">Distributed Locks</a> · <a href="#alerting">Alerting</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r06">
+  <div class="region-head"><span class="rnum">REGION 06</span><h2>The Data Layer</h2></div>
+  <p class="region-intro">The database is the system of record and, sooner or later, the bottleneck. Its geography, in detail.</p>
+  <div class="entries">
+
+<article class="entry" id="indexing" data-tags="btree composite covering index leftmost prefix write amplification unique">
+<div class="entry-head"><span class="num">06.01</span><h3>Database Indexing</h3></div>
+<p class="lede">Auxiliary structures — usually B-trees — that turn full-table scans into logarithmic lookups, at a price paid on every write.</p>
+<p>An index on <code>email</code> lets the database seek directly to a row instead of reading millions. Composite indexes follow the <em>leftmost-prefix</em> rule: an index on <code>(tenant_id, created_at)</code> serves queries filtering on <code>tenant_id</code> alone or both columns, but not <code>created_at</code> alone — column order is a design decision. A <em>covering</em> index contains every column a query needs, enabling index-only scans that never touch the table. Unique constraints are indexes doing double duty as data integrity.</p>
+<p>Where it bites: every index must be updated on every INSERT/UPDATE/DELETE — over-indexed tables have slow writes and bloated storage, so index for queries you actually run. And watch for queries that silently defeat an index: wrapping the column in a function (<code>WHERE lower(email) = …</code>) skips the plain index — create an expression index or normalize on write. Low-selectivity columns (a boolean) rarely deserve their own index.</p>
+<p class="seealso">↳ see also <a href="#query-optimization">Query Optimization</a> · <a href="#migrations">Database Migrations</a> · <a href="#partitioning">Partitioning</a></p>
+</article>
+
+<article class="entry" id="query-optimization" data-tags="explain analyze query plan seq scan statistics keyset pagination slow query">
+<div class="entry-head"><span class="num">06.02</span><h3>Query Optimization</h3></div>
+<p class="lede">Making the database do less work — starting not with guesses but with the query plan.</p>
+<p><code>EXPLAIN ANALYZE</code> shows what the optimizer actually chose and what it actually cost. Read it for the usual suspects: sequential scans on large tables (missing or unusable index), row estimates wildly off from reality (stale statistics — run <code>ANALYZE</code>), nested-loop joins exploding on big inputs, sorts spilling to disk. Fixes go in rough order of cheapness: add or fix the index; rewrite the query — select only needed columns, prefer <code>EXISTS</code> over <code>IN</code> for subqueries, paginate with keyset conditions (<code>WHERE id &gt; last_seen ORDER BY id LIMIT 50</code>) instead of <code>OFFSET</code>, which reads and discards everything it skips; and only then denormalize or cache the hot path.</p>
+<p>The mental model that makes plans legible: the optimizer is a cost-based estimator, not an oracle. Feed it accurate statistics and sane schemas, and it's brilliant; starve it, and it makes confident, terrible choices.</p>
+<p class="seealso">↳ see also <a href="#indexing">Database Indexing</a> · <a href="#n-plus-1">N+1 Queries</a> · <a href="#caching">Caching</a></p>
+</article>
+
+<article class="entry" id="n-plus-1" data-tags="orm eager loading dataloader select in join lazy loading round trips graphql">
+<div class="entry-head"><span class="num">06.03</span><h3>N+1 Queries</h3></div>
+<p class="lede">The classic ORM trap: one query fetches a list, then a separate query runs for every item in it — 1 + N round trips where 1 or 2 would do.</p>
+<p>Fetch 100 orders, then lazily access <code>order.customer</code> in a loop: the ORM helpfully fires 100 additional queries. Each is fast; together they're a latency disaster (100 sequential round trips at 2 ms each is 200 ms of pure ping-pong) and a connection-pool hog. It's invisible in development — 5 test rows, 6 quick queries — and brutal at production scale, which is exactly why it survives.</p>
+<p>Fixes: fetch the association up front with a JOIN or a second batched query (<code>WHERE customer_id IN (…)</code>) — every ORM has eager loading (<code>includes</code>, <code>select_related</code>/<code>prefetch_related</code>, <code>JOIN FETCH</code>); in GraphQL, where resolvers make N+1 the default physics, DataLoader coalesces all the per-item lookups in a tick into one batch. Detection: count queries per request in dev tooling, and let your APM flag endpoints with suspicious query counts.</p>
+<p class="seealso">↳ see also <a href="#query-optimization">Query Optimization</a> · <a href="#latency">Latency</a> · <a href="#connection-pooling">Connection Pooling</a></p>
+</article>
+
+<article class="entry" id="connection-pooling" data-tags="pgbouncer rds proxy pool size postgres connections reuse exhaustion">
+<div class="entry-head"><span class="num">06.04</span><h3>Connection Pooling</h3></div>
+<p class="lede">Reusing a small set of long-lived database connections instead of paying the setup cost — TCP, TLS, auth, server memory — on every request.</p>
+<p>Database connections are expensive to open and expensive to hold: Postgres famously dedicates a whole backend process to each one. A pool keeps, say, 20 warm connections; requests borrow and return them. Counterintuitive truth: small pools usually beat big ones. The database can only truly execute about as many queries in parallel as it has cores; hundreds of connections just move the queueing <em>inside</em> the database where it's slower and less visible. Start near cores × 2 and tune with measurements.</p>
+<p>When many app instances — or worse, serverless functions that would each open their own connections — face one database, add an external pooler: PgBouncer or RDS Proxy multiplexes thousands of client connections onto a few dozen real ones. Caveat: aggressive pooling modes (transaction pooling) break session state like prepared statements and session variables — know which mode you're in.</p>
+<p class="seealso">↳ see also <a href="#serverless-limits">Serverless Limits</a> · <a href="#latency">Latency</a> · <a href="#backpressure">Backpressure</a></p>
+</article>
+
+<article class="entry" id="read-replicas" data-tags="replication lag read your writes scale reads primary standby routing">
+<div class="entry-head"><span class="num">06.05</span><h3>Read Replicas</h3></div>
+<p class="lede">Copies of the primary database, fed by replication, that absorb read traffic — since most workloads read far more than they write.</p>
+<p>Point dashboards, search pages, and analytics at replicas and the primary keeps its capacity for writes; replicas also make handy failover candidates and blast-radius-free places for expensive queries. The catch is physics: replication is typically asynchronous, so replicas run slightly behind — usually milliseconds, sometimes (under load or long transactions) much more. That lag produces the signature anomaly, <em>read-your-own-writes violations</em>: a user saves a profile (write hits primary), the page reloads (read hits replica), the change is "gone." Standard remedies: route a user's reads to the primary briefly after their writes, pin sessions, or wait for the replica to reach the write's log position before reading.</p>
+<p>Two boundaries to respect: monitor lag as a first-class metric, and remember replicas scale <em>reads only</em> — write scaling means sharding or a different architecture.</p>
+<p class="seealso">↳ see also <a href="#replication">Replication</a> · <a href="#eventual-consistency">Eventual Consistency</a> · <a href="#failover">Failover</a></p>
+</article>
+
+<article class="entry" id="replication" data-tags="sync async semi-sync leader follower multi leader quorum wal logical cdc">
+<div class="entry-head"><span class="num">06.06</span><h3>Replication</h3></div>
+<p class="lede">Keeping the same data on multiple nodes — the foundation under high availability, read scaling, and multi-region.</p>
+<p>The first axis is timing. <em>Asynchronous</em>: the primary commits and streams changes later — fast, but a failover can lose the last moments of writes (nonzero RPO). <em>Synchronous</em>: the primary waits for a replica to confirm — no loss, but you pay latency on every write and couple availability to the replica. <em>Semi-synchronous</em> splits the difference (one confirming replica). The second axis is topology. <em>Single-leader</em> (one node takes writes) is the common, sane default. <em>Multi-leader</em> accepts writes in several places and buys you conflict resolution as a hobby. <em>Leaderless</em> (Dynamo-style) writes to W nodes and reads from R, with quorum overlap (R + W &gt; N) providing consistency knobs per operation.</p>
+<p>Mechanically, replication ships either the physical write-ahead log or logical row changes — the latter is also what feeds change-data-capture pipelines. Every entry in this atlas about failover, replicas, and multi-region stands on this one.</p>
+<p class="seealso">↳ see also <a href="#read-replicas">Read Replicas</a> · <a href="#failover">Failover</a> · <a href="#leader-election">Leader Election</a> · <a href="#multi-region">Multi-Region Deployments</a></p>
+</article>
+
+<article class="entry" id="partitioning" data-tags="range hash list partition pruning time series retention drop partition">
+<div class="entry-head"><span class="num">06.07</span><h3>Partitioning</h3></div>
+<p class="lede">Splitting one enormous table into smaller physical pieces inside the same database — same box, smaller haystacks.</p>
+<p>Partition by <em>range</em> (most often time: one partition per month), by <em>hash</em> (even distribution across N buckets), or by <em>list</em> (explicit values — region, tenant tier). Queries that include the partition key get <em>pruned</em>: the planner touches only the relevant partitions, so a query over last week scans one slice of a ten-year table. Indexes stay small per-partition, and maintenance (vacuum, reindex) works on manageable chunks. The killer feature for time-series data is retention: <code>DROP PARTITION</code> deletes a month of data instantly and cleanly, versus a <code>DELETE</code> that grinds for hours and bloats the table.</p>
+<p>Where it bites: queries that omit the partition key must search <em>every</em> partition — often slower than the unpartitioned table. Choose the key to match your dominant access pattern, or you've added complexity and subtracted speed.</p>
+<p class="seealso">↳ see also <a href="#sharding">Sharding</a> · <a href="#indexing">Database Indexing</a></p>
+</article>
+
+<article class="entry" id="sharding" data-tags="shard key horizontal partition hot shard resharding vitess citus consistent hashing scatter gather">
+<div class="entry-head"><span class="num">06.08</span><h3>Sharding</h3></div>
+<p class="lede">Partitioning taken across machines: when one server can't hold the data or the write load, split the dataset over many — and inherit a distributed system.</p>
+<p>Each shard is an independent database owning a slice of rows, mapped by a <em>shard key</em>: hash-based (<code>hash(user_id) % N</code> — even spread, but range queries die), range-based (great for ranges, prone to hotspots), or directory-based (a lookup service maps key→shard — flexible, one more thing to run). The shard key is destiny: it decides which queries stay fast (single-shard) and which become scatter-gather across all shards; cross-shard JOINs and transactions become application problems, usually solved with denormalization and sagas.</p>
+<p>Where it bites: <em>hot shards</em> — one celebrity user or giant tenant melts their shard while others idle; and <em>resharding</em> — redistributing live data when you outgrow N shards is major surgery, which is why consistent hashing, many virtual buckets, and tools like Vitess or Citus exist. Honest sequencing: exhaust vertical scaling, replicas, partitioning, and caching first. Shard because you must, not because it's on the diagram.</p>
+<p class="seealso">↳ see also <a href="#partitioning">Partitioning</a> · <a href="#horizontal-scaling">Horizontal Scaling</a> · <a href="#distributed-transactions">Distributed Transactions</a></p>
+</article>
+
+<article class="entry" id="migrations" data-tags="flyway liquibase alembic expand contract zero downtime schema change lock backfill">
+<div class="entry-head"><span class="num">06.09</span><h3>Database Migrations</h3></div>
+<p class="lede">Schema changes as versioned, ordered, reviewed scripts — so every environment's database evolved the same way, on purpose.</p>
+<p>Tools (Flyway, Liquibase, Alembic, Rails/Django/Prisma migrations) track which numbered migration has run where and apply the missing ones in order — no more "did staging get the new column?" The production discipline is about the gap between schema and code versions during a rolling deploy: both old and new code run against the database <em>simultaneously</em>, so every migration must be backward-compatible one step. Hence <em>expand–contract</em>: add the new nullable column (expand), deploy code that writes both and reads new, backfill old rows in batches, then — releases later — drop the old column (contract). Never rename in place; never drop in the same deploy that stops using something.</p>
+<p>Operational hazards: DDL that takes heavy locks on big tables (use <code>CREATE INDEX CONCURRENTLY</code>-style options, batch your backfills), and edited history — never modify an applied migration; write a new one.</p>
+<p class="seealso">↳ see also <a href="#schema-versioning">Schema Versioning</a> · <a href="#rolling">Rolling Deployments</a> · <a href="#rollbacks">Rollbacks</a></p>
+</article>
+
+<article class="entry" id="schema-versioning" data-tags="compatibility registry avro protobuf backward forward contract evolution">
+<div class="entry-head"><span class="num">06.10</span><h3>Schema Versioning</h3></div>
+<p class="lede">Treating the shape of your data — tables, events, messages — as a versioned public contract that multiple code versions must survive.</p>
+<p>For databases, this is the discipline wrapped around migrations: a version table records the schema's state, and the rule is that app versions N and N+1 both work against it mid-deploy (the expand–contract choreography from the previous entry). For events and messages the stakes are higher — producers and consumers deploy on different teams' schedules — so serialization formats with evolution rules (Avro, Protobuf) pair with a <em>schema registry</em> enforcing compatibility modes: <em>backward</em> (new readers handle old data), <em>forward</em> (old readers tolerate new data), or full. Concretely: add optional fields freely; never remove, rename, or repurpose one that any consumer still reads.</p>
+<p>The mindset shift: a schema someone else consumes is an API. Break it casually and you break strangers at 2 AM, several services downstream from the diff that caused it.</p>
+<p class="seealso">↳ see also <a href="#migrations">Database Migrations</a> · <a href="#api-versioning">API Versioning</a> · <a href="#eda">Event-Driven Architecture</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r07">
+  <div class="region-head"><span class="rnum">REGION 07</span><h2>Distributed Systems</h2></div>
+  <p class="region-intro">The physics of the territory: what stays true when machines, networks, and clocks stop agreeing with each other.</p>
+  <div class="entries">
+
+<article class="entry" id="cap" data-tags="consistency availability partition tolerance pacelc tradeoff brewer theorem">
+<div class="entry-head"><span class="num">07.01</span><h3>CAP Theorem</h3></div>
+<p class="lede">During a network partition, a distributed data store must choose: refuse some requests (consistency) or answer with possibly-stale data (availability).</p>
+<p>The three letters: <strong>C</strong>onsistency (every read sees the latest write — linearizability), <strong>A</strong>vailability (every request to a live node gets a response), <strong>P</strong>artition tolerance (the system survives the network splitting). The common misreading is "pick two of three." In reality P isn't optional — networks <em>will</em> partition — so the theorem is really about what happens <em>when</em> they do: a CP system blocks or errors on the minority side to avoid serving stale or conflicting data; an AP system keeps answering everywhere and reconciles later. The useful refinement is PACELC: during a <strong>P</strong>artition trade <strong>A</strong> vs <strong>C</strong>, <strong>E</strong>lse (in normal operation) trade <strong>L</strong>atency vs <strong>C</strong>onsistency — because even a healthy system pays latency for stronger guarantees.</p>
+<p>In practice, mature stores are dials, not jerseys: quorum settings and per-operation consistency levels let you choose the trade-off per query.</p>
+<p class="seealso">↳ see also <a href="#network-partitions">Network Partitions</a> · <a href="#eventual-consistency">Eventual Consistency</a> · <a href="#replication">Replication</a></p>
+</article>
+
+<article class="entry" id="eventual-consistency" data-tags="convergence stale reads crdt last write wins read repair session guarantees monotonic">
+<div class="entry-head"><span class="num">07.02</span><h3>Eventual Consistency</h3></div>
+<p class="lede">The promise that if writes stop, all replicas converge to the same value — and the admission that in the meantime, reads may be stale.</p>
+<p>It's the price of availability and low latency across replicas: your write lands on one node and spreads. Convergence machinery runs underneath — anti-entropy sweeps, read repair, version vectors to detect concurrent updates. When two replicas received conflicting writes, someone must resolve it: <em>last-write-wins</em> is common and quietly dangerous (it depends on clocks and silently discards one write), CRDTs are data structures mathematically guaranteed to merge without coordination (counters, sets, collaborative text), and sometimes the application must decide (present both, merge by domain rules).</p>
+<p>What makes it livable for users are <em>session guarantees</em>: read-your-own-writes (you see your update even if others briefly don't) and monotonic reads (time never appears to go backward). Design the UX for staleness explicitly — optimistic UI, "syncing" indicators — rather than pretending the lag isn't there.</p>
+<p class="seealso">↳ see also <a href="#cap">CAP Theorem</a> · <a href="#clock-skew">Clock Skew</a> · <a href="#read-replicas">Read Replicas</a> · <a href="#multi-region">Multi-Region Deployments</a></p>
+</article>
+
+<article class="entry" id="network-partitions" data-tags="split brain quorum fencing partial failure gray failure netsplit">
+<div class="entry-head"><span class="num">07.03</span><h3>Network Partitions</h3></div>
+<p class="lede">The network splits while the machines on both sides stay healthy — each half convinced the other is dead.</p>
+<p>Switch failures, misconfigured firewalls, saturated links, a backhoe: partitions are routine, and partial ones (A sees B, B sees C, C can't see A) are nastier than clean splits. The signature disaster is <em>split brain</em>: both sides elect a leader, both accept writes, and the datasets diverge — reconciling that after the fact ranges from painful to impossible. Defenses are structural: <em>majority quorum</em> (only the side holding more than half the nodes may operate; the minority stops — deliberately trading availability for sanity), <em>fencing</em> (a deposed leader's writes are rejected via monotonically increasing tokens), and <em>leases</em> that expire leadership rather than assuming it.</p>
+<p>The deep lesson underneath: over a network you cannot distinguish "crashed" from "slow" from "unreachable." Every timeout is a guess, and every design in this region is a strategy for acting safely on guesses.</p>
+<p class="seealso">↳ see also <a href="#leader-election">Leader Election</a> · <a href="#cap">CAP Theorem</a> · <a href="#failover">Failover</a></p>
+</article>
+
+<article class="entry" id="clock-skew" data-tags="ntp drift lamport vector clocks truetime monotonic wall clock ordering">
+<div class="entry-head"><span class="num">07.04</span><h3>Clock Skew</h3></div>
+<p class="lede">No two machines agree on what time it is — a few milliseconds apart on a good day, and enough to corrupt anything that assumes otherwise.</p>
+<p>NTP keeps clocks roughly synchronized, but drift, sync failures, and VM pauses mean skew is a permanent fact. The rules that follow: never order events across machines by wall-clock timestamps (node B's "later" write may carry an earlier time and lose a last-write-wins conflict — silent data loss); never measure durations with wall clocks (NTP can step time backward mid-measurement — use the monotonic clock); and leave tolerance windows when validating time-sensitive things like token expiry across services.</p>
+<p>Correct ordering comes from logic, not physics: Lamport clocks give a consistent "happened-before" ordering, vector clocks additionally detect concurrency. The famous exception proves the rule — Google Spanner's TrueTime uses GPS and atomic clocks to <em>bound</em> uncertainty, then deliberately waits out the uncertainty interval before committing. If you don't own atomic clocks, own the assumption instead.</p>
+<p class="seealso">↳ see also <a href="#eventual-consistency">Eventual Consistency</a> · <a href="#distributed-locks">Distributed Locks</a> · <a href="#jwt-rotation">JWT Rotation</a></p>
+</article>
+
+<article class="entry" id="leader-election" data-tags="raft paxos consensus quorum term etcd zookeeper coordinator fencing">
+<div class="entry-head"><span class="num">07.05</span><h3>Leader Election</h3></div>
+<p class="lede">Getting a group of nodes to agree on exactly one coordinator — and to keep agreeing as members crash, restart, and rejoin.</p>
+<p>Many jobs need a single writer or single scheduler: accepting writes for a replica set, running the cron sweep, compacting a log. Consensus protocols make the choice safe — Raft (the readable one) has candidates request votes for a numbered <em>term</em>; a majority elects a leader; randomized election timeouts prevent endless vote-splitting; and the quorum requirement guarantees at most one leader per term even under partitions. Almost nobody implements this by hand: etcd and ZooKeeper are consensus-as-a-service, and most systems build election on top of them (or on a lease in a strongly consistent store).</p>
+<p>The subtle hazard: a leader can be deposed <em>without knowing it</em> — a long GC pause, a partition — and wake up still acting like the boss. That's why elections pair with <em>fencing</em>: every leadership term carries a token, and downstream resources reject writes from stale terms. Election picks a leader; fencing defends against the ghost of the last one.</p>
+<p class="seealso">↳ see also <a href="#network-partitions">Network Partitions</a> · <a href="#distributed-locks">Distributed Locks</a> · <a href="#replication">Replication</a></p>
+</article>
+
+<article class="entry" id="distributed-locks" data-tags="redlock redis setnx lease fencing token zookeeper mutual exclusion ttl">
+<div class="entry-head"><span class="num">07.06</span><h3>Distributed Locks</h3></div>
+<p class="lede">Mutual exclusion across machines — easy to sketch, notoriously hard to make actually safe.</p>
+<p>The popular sketch: Redis <code>SET key value NX PX 30000</code> — set if not exists, with a TTL so a crashed holder doesn't lock the world forever. The hole: that TTL. A client acquires the lock, stalls (GC pause, network hiccup) past expiry, the lock is granted to someone else, then the first client wakes and keeps working — two holders, exactly what the lock was meant to prevent. The multi-node Redlock variant is famously debated (Kleppmann's critique is the canonical read). The honest framing: TTL-based locks are fine for <em>efficiency</em> (avoiding duplicate work where a rare double-run is harmless) but not for <em>correctness</em>. Correctness needs a consensus-backed lock service (ZooKeeper, etcd) issuing <em>fencing tokens</em> — monotonically increasing numbers the protected resource itself checks, rejecting writes bearing a stale token.</p>
+<p>Best of all: design the lock away. Idempotent operations, database unique constraints, and single-writer partitions remove the need for distributed mutual exclusion more reliably than any lock implements it.</p>
+<p class="seealso">↳ see also <a href="#leader-election">Leader Election</a> · <a href="#idempotency">Idempotency</a> · <a href="#race-conditions">Race Conditions</a></p>
+</article>
+
+<article class="entry" id="optimistic-locking" data-tags="version column compare and swap etag if-match conflict retry cas">
+<div class="entry-head"><span class="num">07.07</span><h3>Optimistic Locking</h3></div>
+<p class="lede">Don't lock — assume no one else will touch the row, and detect at write time if someone did.</p>
+<p>Each record carries a version. Read the row (version 7), compute your change, then write with a guard: <code>UPDATE … SET …, version = 8 WHERE id = ? AND version = 7</code>. Zero rows updated means somebody got there first — re-read, re-apply, retry, or surface a conflict to the user. Nothing is ever held, so readers never block writers and concurrency stays high; the cost is retry work, paid only when conflicts actually occur. That makes it the right default for typical web workloads, where two users editing the same row in the same second is rare. The same idea over HTTP: <code>ETag</code> plus <code>If-Match</code> turns any REST update into a compare-and-swap.</p>
+<p>The crossover point: when contention is high — everyone hammering the same counter or the last concert ticket — constant retries burn more than a lock would, and pessimistic locking wins.</p>
+<p class="seealso">↳ see also <a href="#pessimistic-locking">Pessimistic Locking</a> · <a href="#race-conditions">Race Conditions</a> · <a href="#idempotency">Idempotency</a></p>
+</article>
+
+<article class="entry" id="pessimistic-locking" data-tags="select for update row lock blocking contention exclusive inventory">
+<div class="entry-head"><span class="num">07.08</span><h3>Pessimistic Locking</h3></div>
+<p class="lede">Take the lock first, do the work, release — everyone else waits their turn.</p>
+<p>In SQL this is <code>SELECT … FOR UPDATE</code>: the transaction locks the selected rows; competing transactions block until commit or rollback. It's the right tool when conflicts are <em>likely</em> and retrying is expensive or unacceptable — decrementing the last unit of inventory, seat selection, balance transfers — because it guarantees serialized access instead of optimistically cleaning up afterward.</p>
+<p>The costs are throughput and hazard. Held locks serialize your hottest rows, so lock late, commit early, and keep critical sections tiny; a lock held across a network call — or worse, across user think-time ("lock the record while the edit form is open") — is an outage generator. Multiple locks demand a global acquisition order, or you've booked a deadlock. And blocked waiters need lock timeouts so one stuck transaction doesn't quietly freeze the fleet behind it.</p>
+<p class="seealso">↳ see also <a href="#optimistic-locking">Optimistic Locking</a> · <a href="#deadlocks">Deadlocks</a> · <a href="#timeouts">Timeouts</a></p>
+</article>
+
+<article class="entry" id="race-conditions" data-tags="check then act toctou lost update atomic interleaving concurrency bug">
+<div class="entry-head"><span class="num">07.09</span><h3>Race Conditions</h3></div>
+<p class="lede">Bugs where correctness depends on timing — code that's right when operations happen one at a time and wrong when they interleave.</p>
+<p>The two archetypes. <em>Check-then-act</em>: <code>if balance &gt;= 100: withdraw(100)</code> — two requests both pass the check before either withdraws, and the account goes negative; the gap between checking and acting is the race (file-system flavor: TOCTOU, time-of-check-to-time-of-use). <em>Read-modify-write</em>: two processes read counter=5, both write 6 — one update is silently lost. The fixes all collapse the gap into a single atomic step: push the check into the write (<code>UPDATE accounts SET balance = balance - 100 WHERE id = ? AND balance &gt;= 100</code> — then check rows affected), use transactions with appropriate isolation, use atomic instructions in-process, and let database unique constraints be the final referee for "create if absent."</p>
+<p>The discipline: races don't show up in tests, because tests are gentle. Assume every interleaving that <em>can</em> happen <em>will</em>, at the worst possible traffic peak.</p>
+<p class="seealso">↳ see also <a href="#thread-safety">Thread Safety</a> · <a href="#optimistic-locking">Optimistic Locking</a> · <a href="#distributed-locks">Distributed Locks</a></p>
+</article>
+
+<article class="entry" id="deadlocks" data-tags="coffman circular wait lock ordering victim detection hold and wait">
+<div class="entry-head"><span class="num">07.10</span><h3>Deadlocks</h3></div>
+<p class="lede">Transaction A holds lock 1 and wants lock 2; B holds 2 and wants 1. Nobody moves, forever.</p>
+<p>Four conditions must all hold (Coffman's list): mutual exclusion, hold-and-wait (holding one lock while requesting another), no preemption, and a circular wait. Break any one and deadlock is impossible. The workhorse fix breaks the circle: a <em>global lock ordering</em> — always acquire locks in a canonical order (by table then ascending ID, say), so a cycle can't form. Alternatives: acquire everything up front or nothing, and lock timeouts as a blunt escape hatch.</p>
+<p>Databases handle their own: a detector finds the wait cycle, picks a victim, and aborts it with a deadlock error — which means application code must treat that error as retryable, not fatal. In application code, the sneakiest source is invisible nesting: calling out to unknown code — a callback, a logger, an ORM hook — while holding a lock, where that code takes locks of its own. Keep what happens under a lock small and boring.</p>
+<p class="seealso">↳ see also <a href="#pessimistic-locking">Pessimistic Locking</a> · <a href="#race-conditions">Race Conditions</a> · <a href="#retries">Retries</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r08">
+  <div class="region-head"><span class="rnum">REGION 08</span><h2>Runtime &amp; Performance</h2></div>
+  <p class="region-intro">Inside the process and along the request path: where milliseconds are made, lost, and hidden in the tail.</p>
+  <div class="entries">
+
+<article class="entry" id="latency" data-tags="response time round trip queueing percentiles budget rtt speed">
+<div class="entry-head"><span class="num">08.01</span><h3>Latency</h3></div>
+<p class="lede">How long one operation takes, end to end — the metric users actually feel.</p>
+<p>A request's latency is a sum: DNS + TLS handshake + network round trips + time queued waiting for a worker + application work + database work + serialization, for every hop. Two habits make it manageable. First, <em>measure at the client</em> (or load balancer) — server-side self-timing misses the queueing and network that dominate bad days — and report percentiles, never averages, because latency distributions are violently skewed. Second, <em>budget it</em>: a 200 ms page target decomposes into allowances per dependency, which turns "make it faster" into specific negotiations.</p>
+<p>The non-obvious force is queueing theory: as utilization approaches 100%, wait time grows without bound — a service at 90% CPU can have latency many times worse than at 70%, with no code change. Latency degrades <em>before</em> saturation is visible, which is why headroom is a feature, not waste.</p>
+<p class="seealso">↳ see also <a href="#p99">P99 Latency</a> · <a href="#throughput">Throughput</a> · <a href="#tail-latency">Tail Latency</a></p>
+</article>
+
+<article class="entry" id="throughput" data-tags="rps qps littles law capacity batching concurrency load test">
+<div class="entry-head"><span class="num">08.02</span><h3>Throughput</h3></div>
+<p class="lede">How many operations the system completes per second — capacity, as opposed to speed.</p>
+<p>Latency and throughput are linked by Little's Law: <em>concurrency = throughput × latency</em>. To sustain 1,000 requests/second at 200 ms each, the system must hold 200 requests in flight — which sizes your worker pools, connections, and memory. They also trade against each other: batching (writing 100 rows per insert, coalescing network calls) amortizes per-operation overhead and multiplies throughput, while adding latency to the items waiting for their batch. Choose per workload — an analytics pipeline takes the batch; a checkout button does not.</p>
+<p>Finding real capacity is empirical: load-test until latency bends sharply upward (the knee), and call capacity a comfortable margin below that — not the point of collapse. Then run production with headroom below <em>that</em>, because the last 20% of theoretical capacity is purchased entirely with tail latency.</p>
+<p class="seealso">↳ see also <a href="#latency">Latency</a> · <a href="#backpressure">Backpressure</a> · <a href="#autoscaling">Autoscaling</a></p>
+</article>
+
+<article class="entry" id="p99" data-tags="percentile p50 p95 p999 distribution slow requests median">
+<div class="entry-head"><span class="num">08.03</span><h3>P99 Latency</h3></div>
+<p class="lede">The 99th percentile: the response time that 99% of requests beat — and 1 in 100 suffers.</p>
+<p>Averages lie about latency because the distribution has a long right tail: a service can average 40 ms while its p99 sits at 2 seconds, and the dashboard smiles while users grumble. Percentiles tell the truth by construction — p50 is the typical experience, p95/p99 the unlucky ones, p999 the pathological. Two reasons the tail matters more than its 1% suggests. First, fan-out: a page that makes 100 backend calls hits at least one p99-slow call about 63% of the time (1 − 0.99¹⁰⁰) — the tail becomes the <em>median</em> user experience. Second, the tail isn't random: it disproportionately contains your heaviest users — big carts, long histories, large accounts — i.e., your best customers.</p>
+<p>Practice: track p50/p95/p99 per endpoint, set SLOs on a percentile, and treat a rising p99 with flat p50 as an early warning — something (GC, a hot shard, a saturating pool) is starting to hurt.</p>
+<p class="seealso">↳ see also <a href="#tail-latency">Tail Latency</a> · <a href="#sli">SLIs</a> · <a href="#latency">Latency</a></p>
+</article>
+
+<article class="entry" id="tail-latency" data-tags="tail at scale hedged requests fanout amplification stragglers gc pause noisy neighbor">
+<div class="entry-head"><span class="num">08.04</span><h3>Tail Latency</h3></div>
+<p class="lede">The slow outliers themselves — where they come from, and why scale amplifies them.</p>
+<p>The tail has causes, and they're a rogue's gallery worth memorizing: garbage-collection pauses, cache misses falling through to disk, retries stacking on timeouts, hot shards, noisy neighbors on shared hardware, TCP retransmits, page faults, background compactions. Individually rare; collectively, your p99. The scale effect is captured in Dean and Barroso's "The Tail at Scale": when a response requires fanning out to many servers, the <em>slowest</em> straggler sets the total — parallelism makes rare slowness common.</p>
+<p>Mitigations, roughly in order: shrink fan-out where possible; enforce timeouts with fallbacks so one straggler can't hold the response; <em>hedge</em> — after waiting past, say, the p95, send a duplicate request to another replica and take whichever answers first (bounded extra load, dramatic tail reduction); and hunt the systematic causes with tracing rather than accepting the tail as weather. One honest caveat for your own measurements: naive load-test tooling that waits for slow responses before sending the next request under-reports the tail (coordinated omission).</p>
+<p class="seealso">↳ see also <a href="#p99">P99 Latency</a> · <a href="#gc">Garbage Collection</a> · <a href="#retries">Retries</a> · <a href="#tracing">Distributed Tracing</a></p>
+</article>
+
+<article class="entry" id="memory-leaks" data-tags="oom heap dump retained references listeners caches sawtooth restart">
+<div class="entry-head"><span class="num">08.05</span><h3>Memory Leaks</h3></div>
+<p class="lede">Memory that's still referenced but will never be used again — which garbage collection, by definition, cannot reclaim.</p>
+<p>GC frees what's <em>unreachable</em>; a leak is reachable garbage. The usual suspects in managed languages: an unbounded in-process cache or map that only ever grows, event listeners registered and never removed, closures capturing large objects far beyond their useful life, thread-locals in pooled threads that outlive requests, and native resources (file handles, sockets) missing their cleanup. The signature: baseline memory after each GC climbs steadily — a sawtooth on an incline — until the process OOMs, typically after days. If your service "just needs a weekly restart," that's a leak with a calendar entry.</p>
+<p>Hunting: take heap snapshots at intervals and diff them; dominator-tree views (Eclipse MAT, Chrome DevTools) show what's <em>retaining</em> the growth; Python's tracemalloc and Go's pprof do the same duty. Prevention is mostly bounded data structures: caches with max sizes and TTLs, not bare hash maps.</p>
+<p class="seealso">↳ see also <a href="#gc">Garbage Collection</a> · <a href="#monitoring">Monitoring</a> · <a href="#caching">Caching</a></p>
+</article>
+
+<article class="entry" id="gc" data-tags="stop the world generational g1 zgc pauses allocation heap mark sweep">
+<div class="entry-head"><span class="num">08.06</span><h3>Garbage Collection</h3></div>
+<p class="lede">The runtime finding and reclaiming unreachable memory for you — a convenience with a bill, and the bill is pauses.</p>
+<p>Most collectors exploit the generational hypothesis — most objects die young — by segregating a small "young" region collected frequently and cheaply from an "old" region collected rarely. The classic cost is <em>stop-the-world</em>: application threads freeze while the collector works, and those pauses land squarely in your tail latency. Modern collectors (Java's G1, ZGC, Shenandoah; Go's concurrent collector) do most work alongside the application, shrinking pauses to milliseconds or below — paid for in CPU overhead and throughput. Python is different again: reference counting frees most objects instantly, with a cycle collector for the rest.</p>
+<p>Two operational notes. GC cost tracks <em>allocation rate</em> — hot paths that churn objects create pressure; reuse and streaming help more than tuning flags. And a long GC pause is a classic distributed-systems villain: the paused node misses heartbeats, gets declared dead, loses leadership — then wakes up and keeps acting like the leader. (See fencing.)</p>
+<p class="seealso">↳ see also <a href="#memory-leaks">Memory Leaks</a> · <a href="#tail-latency">Tail Latency</a> · <a href="#leader-election">Leader Election</a></p>
+</article>
+
+<article class="entry" id="thread-safety" data-tags="mutex atomic immutable shared state visibility memory model data race channels">
+<div class="entry-head"><span class="num">08.07</span><h3>Thread Safety</h3></div>
+<p class="lede">Code that stays correct when multiple threads run it at once — a property earned by design, not luck.</p>
+<p>The root problem is shared <em>mutable</em> state; remove either word and the danger evaporates. Two distinct failure modes: interleaving (two threads' read-modify-write steps shuffle together — the in-process race condition) and <em>visibility</em> — thanks to CPU caches and instruction reordering, a write by one thread isn't automatically seen by another without synchronization; in some languages an unsynchronized data race is outright undefined behavior.</p>
+<p>Strategies, best first: <em>immutability</em> — data that never changes is safe to share by construction; <em>confinement</em> — don't share; give each thread its own state and communicate by message passing (Go channels, actor models); <em>atomics</em> for simple counters and flags; and <em>locks</em> as the last resort — held briefly, over the smallest scope, in a consistent order. And document it: "this class is not thread-safe" written down is worth ten debugging weekends; a thread-safety assumption that lives only in the author's head is a bug on a delay timer.</p>
+<p class="seealso">↳ see also <a href="#race-conditions">Race Conditions</a> · <a href="#deadlocks">Deadlocks</a></p>
+</article>
+
+<article class="entry" id="cold-starts" data-tags="lambda serverless init provisioned concurrency warm snapstart first request">
+<div class="entry-head"><span class="num">08.08</span><h3>Cold Starts</h3></div>
+<p class="lede">The first-request penalty in serverless: before your code runs, the platform must find a sandbox, load the runtime, and initialize everything.</p>
+<p>When a function scales from zero (or scales up), the invocation pays for environment provisioning, runtime startup, dependency loading, and your init code — connection setup, config fetches, framework boot. The damage varies enormously: a lean Go or Rust function cold-starts in tens of milliseconds; a JVM with a heavyweight framework or a Node function with a swollen <code>node_modules</code> can take seconds. (VPC networking added painful seconds historically; platforms have largely fixed that, but heavy runtimes and init work remain yours.) The pattern of pain: rare or spiky endpoints, and the p99 of everything during scale-ups.</p>
+<p>Mitigations: provisioned concurrency (pre-warmed instances — paying to erase the problem), trimming dependencies, lazy-initializing what most requests don't need, snapshot-based starts for heavy runtimes (JVM SnapStart-style), and the honest option — keeping latency-critical hot paths on always-on compute.</p>
+<p class="seealso">↳ see also <a href="#serverless-limits">Serverless Limits</a> · <a href="#p99">P99 Latency</a> · <a href="#autoscaling">Autoscaling</a></p>
+</article>
+
+<article class="entry" id="serverless-limits" data-tags="lambda timeout memory payload concurrency quota stateless faas constraints">
+<div class="entry-head"><span class="num">08.09</span><h3>Serverless Limits</h3></div>
+<p class="lede">The box the platform draws around your function — execution time, memory, payload, concurrency — and the designs that box forces.</p>
+<p>Functions-as-a-service trade operational freedom for hard quotas: maximum execution time (AWS Lambda caps around 15 minutes), memory tiers that also determine your CPU share, request/response payload caps of single-digit megabytes, limited ephemeral disk, account-level concurrency quotas shared across all your functions, and no durable local state — the instance may vanish after any invocation. None of these are bugs; they're the contract that makes scale-to-zero possible.</p>
+<p>Design consequences: long work gets chunked through queues or a workflow engine (Step Functions-style) rather than one heroic invocation; state lives in external stores; big payloads travel by reference (upload to object storage, pass the key); and one function scaling to thousands of concurrent instances will happily exhaust a database's connections — pool through a proxy — or starve sibling functions of shared concurrency quota. Know the numbers for your platform <em>before</em> the architecture assumes otherwise.</p>
+<p class="seealso">↳ see also <a href="#cold-starts">Cold Starts</a> · <a href="#connection-pooling">Connection Pooling</a> · <a href="#message-queues">Message Queues</a></p>
+</article>
+
+  </div>
+</section>
+
+<section class="region" id="r09">
+  <div class="region-head"><span class="rnum">REGION 09</span><h2>Scaling</h2></div>
+  <p class="region-intro">Growing gracefully: a bigger machine, more machines, and machines that add themselves.</p>
+  <div class="entries">
+
+<article class="entry" id="vertical-scaling" data-tags="scale up bigger instance cpu ram single machine ceiling">
+<div class="entry-head"><span class="num">09.01</span><h3>Vertical Scaling</h3></div>
+<p class="lede">Scaling up: give the machine more CPU, RAM, and faster disks — the same architecture, just larger.</p>
+<p>Chronically underrated. It requires zero code changes, zero new failure modes, and zero distributed-systems homework — and modern hardware goes remarkably far: hundreds of cores and terabytes of RAM in a single box will outlast most companies' data. It's especially attractive for databases, where the alternative (sharding) is an engineering project with a multi-quarter price tag. A pragmatic rule: a bigger instance today is often cheaper than the distributed redesign it postpones.</p>
+<p>The limits are real, though: there's a top of the price list, cost grows steeper than linearly at the high end, resizing may mean a restart, and one machine remains one failure domain — vertical scaling buys performance, not availability. So it pairs with replication for redundancy, and it eventually hands off to horizontal scaling when the ceiling — or the blast radius — becomes unacceptable.</p>
+<p class="seealso">↳ see also <a href="#horizontal-scaling">Horizontal Scaling</a> · <a href="#sharding">Sharding</a> · <a href="#replication">Replication</a></p>
+</article>
+
+<article class="entry" id="horizontal-scaling" data-tags="scale out stateless instances fleet elasticity commodity">
+<div class="entry-head"><span class="num">09.02</span><h3>Horizontal Scaling</h3></div>
+<p class="lede">Scaling out: add more machines behind a load balancer — near-unbounded capacity, and redundancy as a side effect.</p>
+<p>Ten instances survive the loss of one; capacity grows by adding boxes, not by shopping for exotic hardware. The entry fee is <em>statelessness</em>: any instance must be able to serve any request, which means evicting state from the app tier — sessions move to Redis or signed tokens, uploads to object storage, in-process caches become either shared caches or mere optimizations. Do that, and instances become interchangeable cattle that autoscaling can mint and cull freely.</p>
+<p>The honest asterisk: the <em>stateless tier</em> scales out easily; the state it pushed down doesn't. The database, the cache, the queue now absorb the coordination burden — which is why the Data Layer and Distributed Systems regions of this atlas exist. And scaling isn't perfectly linear: shared dependencies, lock contention, and cross-node chatter mean 10× instances rarely yields 10× throughput. Measure the curve; don't assume it.</p>
+<p class="seealso">↳ see also <a href="#load-balancing">Load Balancing</a> · <a href="#sharding">Sharding</a> · <a href="#autoscaling">Autoscaling</a></p>
+</article>
+
+<article class="entry" id="autoscaling" data-tags="hpa asg scale out in flapping cooldown metrics reactive scheduled predictive">
+<div class="entry-head"><span class="num">09.03</span><h3>Autoscaling</h3></div>
+<p class="lede">Capacity that follows demand automatically — more instances at the peak, fewer at 4 AM, and a bill that breathes with traffic.</p>
+<p>Three triggers, often combined: <em>reactive</em> (scale on a metric — CPU, request rate, queue depth), <em>scheduled</em> (you know the 9 AM surge is coming), and <em>predictive</em> (learned patterns). Kubernetes' HPA and cloud auto-scaling groups are the standard machinery. The craft is in the details. Pick a metric that <em>leads</em> user pain — queue depth or requests-per-instance usually beat CPU, which lags or misleads for I/O-bound services. Respect the lag: new capacity takes a minute or more to boot and warm, so sudden spikes outrun reactive scaling — keep headroom or warm pools. Prevent <em>flapping</em> with cooldowns and asymmetric thresholds (scale up eagerly, down lazily), and drain connections before terminating instances on scale-in.</p>
+<p>The systemic trap: your stateless tier scales in seconds; the database behind it doesn't. Autoscaling that outruns its dependencies just relocates the outage downstream.</p>
+<p class="seealso">↳ see also <a href="#horizontal-scaling">Horizontal Scaling</a> · <a href="#backpressure">Backpressure</a> · <a href="#cost">Cost Optimization</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r10">
+  <div class="region-head"><span class="rnum">REGION 10</span><h2>Shipping Code</h2></div>
+  <p class="region-intro">From commit to running artifact: the pipeline, the packaging, and the platforms that carry code into production.</p>
+  <div class="entries">
+
+<article class="entry" id="cicd" data-tags="continuous integration delivery deployment pipeline github actions jenkins build test promote trunk">
+<div class="entry-head"><span class="num">10.01</span><h3>CI/CD</h3></div>
+<p class="lede">Automating the road from commit to production: integrate continuously, keep the artifact always deployable, deploy on merge.</p>
+<p>Three distinct ideas hide in the acronym. <em>Continuous integration</em>: every push builds and runs the tests, so integration pain is paid in small daily installments instead of a merge-week catastrophe. <em>Continuous delivery</em>: every green build produces a deployable artifact; releasing is a business decision, one click away. <em>Continuous deployment</em>: no click — merge to main and it ships. The load-bearing principle is <em>build once, promote everywhere</em>: the exact artifact (image, binary) that passed tests is what reaches staging and production — rebuilding per environment reintroduces "works on my machine" with extra steps. Pipelines live in code next to the app (GitHub Actions, GitLab CI, Jenkins, Buildkite).</p>
+<p>What makes it work is less tooling than culture: trunk-based development with short-lived branches, fast pipelines (a 40-minute build quietly kills the whole feedback loop), and treating a red main branch as a stop-the-line event.</p>
+<p class="seealso">↳ see also <a href="#docker">Docker</a> · <a href="#feature-flags">Feature Flags</a> · <a href="#build-caching">Build Caching</a> · <a href="#rollbacks">Rollbacks</a></p>
+</article>
+
+<article class="entry" id="docker" data-tags="containers images layers dockerfile registry namespaces cgroups multi stage oci">
+<div class="entry-head"><span class="num">10.02</span><h3>Docker &amp; Containers</h3></div>
+<p class="lede">Packaging an application with its entire userland — dependencies, runtime, config — into an image that runs identically anywhere.</p>
+<p>A container is not a small VM: it's an ordinary process, isolated by Linux namespaces (its own view of processes, network, filesystem) and constrained by cgroups (CPU and memory limits), sharing the host kernel. That's why containers start in milliseconds and pack densely. An image is a stack of immutable layers, one per Dockerfile instruction, cached and shared — which yields the practical Dockerfile craft: order instructions from least- to most-frequently-changing (dependency install before source copy) so rebuilds reuse layers, and use <em>multi-stage builds</em> so compilers and build tools stay out of the shipped image.</p>
+<p>Production hygiene: small, pinned base images (fewer CVEs, faster pulls), one process per container, no secrets baked into layers — they're readable forever in the image history — and run as a non-root user. Images push to a registry, and the immutable image digest becomes the unit that CI promotes and Kubernetes schedules.</p>
+<p class="seealso">↳ see also <a href="#kubernetes">Kubernetes</a> · <a href="#cicd">CI/CD</a> · <a href="#secrets">Secrets Management</a></p>
+</article>
+
+<article class="entry" id="kubernetes" data-tags="k8s pods services ingress etcd control plane reconciliation deployment orchestration">
+<div class="entry-head"><span class="num">10.03</span><h3>Kubernetes</h3></div>
+<p class="lede">A control loop for your fleet: you declare the desired state, and controllers relentlessly reconcile reality toward it.</p>
+<p>That reconciliation model is the whole trick. You say "run 5 replicas of this image behind this service"; controllers compare desired versus actual, and act — a node dies, its pods get rescheduled elsewhere, no human involved. The vocabulary that matters: <em>Pod</em> (one or more containers scheduled together — the atomic unit), <em>Deployment</em> (manages replicas and rolling updates of pods), <em>Service</em> (a stable virtual IP and DNS name load-balancing across healthy pods), <em>Ingress</em> (HTTP routing from outside), <em>ConfigMap/Secret</em> (configuration), all stored as objects in etcd behind the API server, with the scheduler placing pods onto nodes and the kubelet running them.</p>
+<p>The honest trade: Kubernetes standardizes deploys, self-healing, scaling, and service discovery — and brings real operational weight: YAML sprawl, upgrade treadmills, cluster debugging. Managed control planes (EKS, GKE, AKS) remove some of it. For a handful of services, simpler platforms are often the better engineering decision.</p>
+<p class="seealso">↳ see also <a href="#docker">Docker &amp; Containers</a> · <a href="#helm">Helm</a> · <a href="#probes">Probes</a> · <a href="#service-discovery">Service Discovery</a></p>
+</article>
+
+<article class="entry" id="iac" data-tags="infrastructure as code declarative drift review pull request pulumi cloudformation reproducible">
+<div class="entry-head"><span class="num">10.04</span><h3>Infrastructure as Code</h3></div>
+<p class="lede">Defining servers, networks, databases, and permissions in version-controlled files — infrastructure you can review, diff, and reproduce.</p>
+<p>The console-clicking alternative produces <em>snowflake</em> infrastructure: unrepeatable, undocumented, and divergent between staging and production in ways nobody can enumerate. IaC turns the environment into an artifact: changes arrive as pull requests with reviews, history answers "what changed before the outage," a new region or a disaster-recovery environment is an apply away, and staging can be a true clone instead of a rumor. Declarative tools (Terraform, CloudFormation, Pulumi with real languages) describe the end state and compute the steps; the plan/preview step — showing exactly what will be created, changed, destroyed — is the safety rail worth institutionalizing.</p>
+<p>The chronic disease is <em>drift</em>: someone hotfixes in the console, and the code no longer describes reality — the next apply may silently revert their fix or surprise everyone. Remedies: detect drift continuously, lock down console write access, and treat "change it in code" as the only path that counts.</p>
+<p class="seealso">↳ see also <a href="#terraform">Terraform</a> · <a href="#cicd">CI/CD</a> · <a href="#disaster-recovery">Disaster Recovery</a></p>
+</article>
+
+<article class="entry" id="terraform" data-tags="state file plan apply providers modules hcl s3 dynamodb lock opentofu">
+<div class="entry-head"><span class="num">10.05</span><h3>Terraform</h3></div>
+<p class="lede">The dominant IaC tool: declarative HCL, a provider for every cloud, and a state file that is both its superpower and its sharpest edge.</p>
+<p>The workflow: write resources in HCL, <code>terraform plan</code> to preview the exact create/update/destroy set, <code>terraform apply</code> to execute. Providers translate resources into API calls for AWS, GCP, Azure, GitHub, Datadog — hundreds more — and <em>modules</em> package reusable infrastructure ("our standard VPC") with versioning. (OpenTofu is the open-source fork of the same ecosystem.)</p>
+<p>The part that demands respect is <em>state</em>: Terraform records what it created in a state file, and diffs desired against it. Corollaries: state must live in a remote, versioned, locked backend (S3 plus a lock, Terraform Cloud) — never on laptops — because two concurrent applies against one state corrupt it; state contains secrets in plaintext, so encrypt and restrict it; and resources changed outside Terraform drift from state until a plan flags them. Read every plan before applying: the plan showing <code>-/+ destroy and recreate</code> on your production database is a career checkpoint.</p>
+<p class="seealso">↳ see also <a href="#iac">Infrastructure as Code</a> · <a href="#secrets">Secrets Management</a> · <a href="#distributed-locks">Distributed Locks</a></p>
+</article>
+
+<article class="entry" id="helm" data-tags="charts values templating kubernetes package manager release rollback kustomize">
+<div class="entry-head"><span class="num">10.06</span><h3>Helm</h3></div>
+<p class="lede">The package manager for Kubernetes: bundle an app's manifests into a chart, template the differences, install it as a versioned release.</p>
+<p>Deploying anything real onto Kubernetes means a stack of YAML — Deployment, Service, Ingress, ConfigMaps — that differs between dev, staging, and prod only in a handful of values. Helm turns that stack into a <em>chart</em>: templated manifests plus a <code>values.yaml</code> of defaults, overridden per environment (<code>helm install -f prod-values.yaml</code>). Each install is a tracked <em>release</em> with revision history — <code>helm rollback</code> restores the previous manifest set in one command. The public chart ecosystem is the other half of the value: installing Postgres, Redis, or Prometheus becomes one command against a community-maintained chart instead of a YAML archaeology project.</p>
+<p>The friction: Go-templated YAML — text templating a whitespace-sensitive format — gets genuinely ugly at complexity; always <code>helm template</code> to inspect rendered output. Kustomize (patch-based overlays, no templates) is the popular alternative philosophy; many shops use both.</p>
+<p class="seealso">↳ see also <a href="#kubernetes">Kubernetes</a> · <a href="#rollbacks">Rollbacks</a> · <a href="#iac">Infrastructure as Code</a></p>
+</article>
+
+<article class="entry" id="build-caching" data-tags="incremental cache key content hash remote cache bazel turborepo docker layers ccache">
+<div class="entry-head"><span class="num">10.07</span><h3>Build Caching</h3></div>
+<p class="lede">Never rebuilding what hasn't changed: keyed on content hashes, shared across machines, and the difference between 40-minute and 4-minute pipelines.</p>
+<p>The principle: a build step is a function of its inputs, so hash the inputs — source files, dependencies, compiler flags, environment — and reuse the stored output when the hash matches. Locally this is incremental compilation; the multiplier is the <em>remote cache</em> (Bazel, Gradle, Turborepo, Nx; sccache for compilers), where CI and every developer share results — one machine compiles a module, everyone else downloads it. Docker layer caching is the same idea per Dockerfile instruction, which is why instruction order matters so much.</p>
+<p>The failure mode is <em>cache-key incompleteness</em>: if some real input — an environment variable, a system library, the toolchain version — isn't in the key, you get stale artifacts that "impossible bug" their way into production; correctness of caching <em>is</em> correctness of the key. Related discipline: builds should be hermetic and reproducible, so cache hits are trustworthy. When in doubt, a cache-bypassing clean build is the diagnostic.</p>
+<p class="seealso">↳ see also <a href="#cicd">CI/CD</a> · <a href="#docker">Docker &amp; Containers</a> · <a href="#caching">Caching</a></p>
+</article>
+
+<article class="entry" id="dependency-hell" data-tags="transitive conflicts diamond lockfile left-pad supply chain audit pinning peer">
+<div class="entry-head"><span class="num">10.08</span><h3>Dependency Hell</h3></div>
+<p class="lede">The compounding misery of transitive dependencies: version conflicts, breakage from below, and a supply chain you didn't know you had.</p>
+<p>Install one library and you've adopted its entire family tree — modern apps carry hundreds of transitive dependencies. The classic conflict is the <em>diamond</em>: A needs C v1, B needs C v2, and your ecosystem allows only one C. Node sidesteps by installing duplicates (bloat, subtle multiple-instance bugs); Python and Java force resolution (breakage). The stabilizer is the <em>lockfile</em> — the exact resolved graph, committed — making installs reproducible regardless of what loose version ranges would permit today; upgrades become deliberate, reviewable diffs.</p>
+<p>The 2016 left-pad incident — one tiny unpublished package breaking builds across the industry — made the fragility famous; modern supply-chain attacks (typosquatting, hijacked maintainers, malicious postinstall scripts) made it a security domain. Hygiene: lockfiles always, automated update PRs (Dependabot/Renovate) so upgrades stay small and continuous, vulnerability audits in CI, and a bias for fewer dependencies — every one is code you now ship without having read.</p>
+<p class="seealso">↳ see also <a href="#semver">Semantic Versioning</a> · <a href="#build-caching">Build Caching</a> · <a href="#cicd">CI/CD</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r11">
+  <div class="region-head"><span class="rnum">REGION 11</span><h2>Releasing Safely</h2></div>
+  <p class="region-intro">Deploying is easy; deploying without anyone noticing is the craft. Strategies for changing the plane mid-flight.</p>
+  <div class="entries">
+
+<article class="entry" id="feature-flags" data-tags="toggles launchdarkly kill switch percentage rollout dark launch decouple deploy release flag debt">
+<div class="entry-head"><span class="num">11.01</span><h3>Feature Flags</h3></div>
+<p class="lede">Runtime switches around code paths — separating <em>deploying</em> code from <em>releasing</em> it to users.</p>
+<p>Ship the new checkout flow dark, behind a flag defaulting off. Enable it for employees, then 1% of users, then 50%, watching metrics at each step; if anything degrades, flip it off in seconds — no deploy, no rollback, no incident bridge. That decoupling unlocks trunk-based development (merge unfinished work safely behind flags), <em>kill switches</em> on risky integrations, A/B experiments, and per-tenant entitlements. LaunchDarkly, Unleash, and Flagsmith are typical services; the core is just fast, consistent flag evaluation with an audit trail.</p>
+<p>Two disciplines keep it sane. Bucket deterministically by user ID, not per-request randomness, so a user doesn't flicker between experiences. And pay down <em>flag debt</em>: every flag is a fork in your codebase — combinatorial states to test, dead paths accumulating. Flags for a rollout should die weeks after it completes; the ones that linger for years are where 2 AM surprises live. A flag flip is a production change — log it, alert on it, treat it in postmortems like a deploy.</p>
+<p class="seealso">↳ see also <a href="#canary">Canary Releases</a> · <a href="#rollbacks">Rollbacks</a> · <a href="#cicd">CI/CD</a></p>
+</article>
+
+<article class="entry" id="rolling" data-tags="rolling update maxsurge maxunavailable in place batches n n+1 compatibility drain">
+<div class="entry-head"><span class="num">11.02</span><h3>Rolling Deployments</h3></div>
+<p class="lede">Replacing instances a few at a time — old version draining out as the new one fills in, with zero downtime and zero extra fleets.</p>
+<p>The default strategy everywhere (and literally the default in Kubernetes): bring up a batch of new-version instances, wait for readiness checks to pass, shift traffic, retire a batch of old ones, repeat. Two knobs tune the tempo — how many extra instances may exist during the roll (<code>maxSurge</code>) and how many may be missing (<code>maxUnavailable</code>) — trading speed against capacity headroom.</p>
+<p>The non-negotiable requirement hides in plain sight: during the roll, versions N and N+1 serve traffic <em>simultaneously</em>, sharing the same database, caches, and message queues. Every change must therefore be one-step compatible — additive schema migrations, tolerant message consumers, API changes that old code survives. Ignore that and mid-deploy errors appear and vanish mysteriously. Also essential: connection draining (finish in-flight requests before killing an instance) and honest readiness probes, because the rollout's only safety signal is instances truthfully reporting "ready."</p>
+<p class="seealso">↳ see also <a href="#migrations">Database Migrations</a> · <a href="#probes">Probes</a> · <a href="#blue-green">Blue-Green Deployments</a></p>
+</article>
+
+<article class="entry" id="blue-green" data-tags="two environments switch cutover instant rollback router idle fleet">
+<div class="entry-head"><span class="num">11.03</span><h3>Blue-Green Deployments</h3></div>
+<p class="lede">Two identical production environments; one serves traffic while the other receives the new version — release by flipping the router.</p>
+<p>Blue is live; deploy to green, run smoke tests against it in true production conditions, then switch traffic — instantly, atomically. The old environment stays warm, so rollback is flipping the pointer back: seconds, not a redeploy. No version-mixing during rollout (unlike rolling), and the pre-cutover test window is real. The costs: running double capacity (at least during releases), and the cutover is all-or-nothing — every user moves at once, so a subtle bug hits 100% of traffic 100% at once, which is exactly the gap canary releases exist to close.</p>
+<p>The famous loophole is the database: both environments almost always share one, so "instant rollback" is only instant if the schema still supports the old code — the expand–contract discipline applies with full force. Watch long-lived connections too: WebSockets pinned to blue don't migrate when the router flips.</p>
+<p class="seealso">↳ see also <a href="#canary">Canary Releases</a> · <a href="#rollbacks">Rollbacks</a> · <a href="#migrations">Database Migrations</a></p>
+</article>
+
+<article class="entry" id="canary" data-tags="progressive delivery 1 percent argo rollouts flagger metrics gates baseline automated analysis">
+<div class="entry-head"><span class="num">11.04</span><h3>Canary Releases</h3></div>
+<p class="lede">Sending a small slice of real traffic to the new version first — the canary in the coal mine — and promoting only if the metrics stay clean.</p>
+<p>Route 1% of production traffic to the new version, compare its error rate, latency, and business metrics against the stable fleet, then step up — 5%, 25%, 100% — with an automatic abort if anything degrades. It's the strategy that acknowledges an uncomfortable truth: no staging environment reproduces production's traffic patterns, data shapes, and edge cases, so the only conclusive test is real traffic — and canarying makes that test affordable by capping the blast radius at the canary's percentage. Argo Rollouts and Flagger automate the loop: shift traffic, query Prometheus, promote or roll back on thresholds — deployment as a metrics-gated pipeline rather than a leap.</p>
+<p>Craft notes: compare the canary against a same-size, same-time <em>baseline</em> group, not against the whole fleet's history; bucket users stickily so nobody flip-flops between versions; and mind low-traffic canaries — 1% of a small service produces too few requests to judge, so the statistics need patience or a bigger slice.</p>
+<p class="seealso">↳ see also <a href="#feature-flags">Feature Flags</a> · <a href="#metrics">Metrics</a> · <a href="#rolling">Rolling Deployments</a></p>
+</article>
+
+<article class="entry" id="rollbacks" data-tags="revert previous version roll forward artifact immutable fix forward undo deploy">
+<div class="entry-head"><span class="num">11.05</span><h3>Rollbacks</h3></div>
+<p class="lede">Returning to the last known-good version — the escape hatch every deploy strategy ultimately depends on.</p>
+<p>When a release goes wrong, the fastest mitigation is almost always backward, not forward: redeploy the previous artifact (or flip the pointer, in blue-green) and debug in daylight. That requires groundwork laid <em>before</em> the emergency: immutable, versioned artifacts retained and ready (rollback must never mean re-building old code); pipelines that deploy any specified version, not just latest; and — the recurring theme of this region — one-step-compatible database changes, because code rolls back in seconds while schemas don't. The expand–contract pattern exists precisely so the previous code version still runs against the current schema.</p>
+<p>Know when rollback is the <em>wrong</em> move: after irreversible data changes, or when the bug wrote bad data that the old code can't interpret — then you <em>fix forward</em> with a targeted patch. Decide which situation you're in before acting, and rehearse rollbacks on calm days; an escape hatch used only during fires is rusted shut.</p>
+<p class="seealso">↳ see also <a href="#blue-green">Blue-Green Deployments</a> · <a href="#migrations">Database Migrations</a> · <a href="#incidents">Incident Response</a></p>
+</article>
+
+<article class="entry" id="health-checks" data-tags="shallow deep endpoint liveness dependency cascade healthz status 200">
+<div class="entry-head"><span class="num">11.06</span><h3>Health Checks</h3></div>
+<p class="lede">An endpoint that answers one question — "should this instance receive traffic?" — for load balancers, orchestrators, and monitors.</p>
+<p>Two depths, for two purposes. A <em>shallow</em> check ("does the process answer HTTP?") verifies liveness cheaply. A <em>deep</em> check verifies the instance can actually do its job — database reachable, cache connected, critical config loaded. The subtle art is choosing what a failed dependency should mean, because health checks wired naively become outage amplifiers: if every app instance marks itself unhealthy when the database blips, the load balancer ejects the <em>entire fleet</em>, and a 10-second database hiccup becomes a total outage that persists after the database recovers. Rule of thumb: fail the routing check only for problems <em>local to this instance</em> (its own deadlock, its own exhausted pool); report shared-dependency status as observability, and let the app degrade gracefully instead.</p>
+<p>Keep checks cheap and fast (they run every few seconds, unauthenticated, from many checkers), and never let the health endpoint touch heavyweight paths — a health check that queries your slowest table is a self-inflicted load test.</p>
+<p class="seealso">↳ see also <a href="#probes">Probes</a> · <a href="#load-balancing">Load Balancing</a> · <a href="#circuit-breakers">Circuit Breakers</a></p>
+</article>
+
+<article class="entry" id="probes" data-tags="liveness readiness startup kubernetes kubelet restart traffic gate initial delay">
+<div class="entry-head"><span class="num">11.07</span><h3>Liveness &amp; Readiness Probes</h3></div>
+<p class="lede">Kubernetes' two-question refinement of health checking: "should I restart you?" and "should I send you traffic?" — with very different consequences.</p>
+<p>A failing <em>readiness</em> probe removes the pod from service endpoints — no traffic, no restart; it's the gate for "still warming up," "briefly overloaded," or "draining before shutdown." A failing <em>liveness</em> probe gets the container <em>killed and restarted</em> — the remedy for genuinely wedged processes: deadlocks, unrecoverable states. The third, <em>startup</em>, disables the other two until slow-booting apps finish initializing, replacing guessed initial delays.</p>
+<p>The classic self-inflicted outage: putting dependency checks in the <em>liveness</em> probe. Database slows → liveness fails fleet-wide → Kubernetes restarts every pod → cold caches and reconnection storms hammer the already-struggling database → repeat. The rule: liveness must be dumb and local (process responds at all); readiness may be smarter about this instance's ability to serve; and probe timeouts must comfortably exceed worst-case honest response times, or heavy load reads as death and the platform executes the survivors.</p>
+<p class="seealso">↳ see also <a href="#health-checks">Health Checks</a> · <a href="#kubernetes">Kubernetes</a> · <a href="#rolling">Rolling Deployments</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r12">
+  <div class="region-head"><span class="rnum">REGION 12</span><h2>Observability</h2></div>
+  <p class="region-intro">Seeing inside the running system: three kinds of telemetry, the alerts built on them, and the numbers that define "good enough."</p>
+  <div class="entries">
+
+<article class="entry" id="observability" data-tags="three pillars unknown unknowns wide events high cardinality telemetry instrumentation otel">
+<div class="entry-head"><span class="num">12.01</span><h3>Observability</h3></div>
+<p class="lede">The ability to ask new questions of a running system without shipping new code — understanding from the outside what's happening inside.</p>
+<p>The distinction from monitoring is the kind of question. Monitoring answers <em>known</em> questions you predicted ("is CPU high? is the error rate above 1%?"); observability lets you interrogate <em>unknown unknowns</em> — "why are checkout requests from this one tenant on Android slow since 14:02?" — a question no dashboard was pre-built for. The classic "three pillars" are metrics, logs, and traces; the more useful framing is <em>rich, wide events</em>: emit one context-heavy record per request (user, tenant, version, feature flags, durations, result) with high-cardinality fields intact, so you can slice by anything later. OpenTelemetry has become the vendor-neutral standard for producing all of it.</p>
+<p>The cultural half: instrumentation is a first-class feature, written with the code, not sprinkled after the first bad on-call week. You can't retroactively observe last night's incident.</p>
+<p class="seealso">↳ see also <a href="#metrics">Metrics</a> · <a href="#logging">Logging</a> · <a href="#tracing">Distributed Tracing</a> · <a href="#monitoring">Monitoring</a></p>
+</article>
+
+<article class="entry" id="metrics" data-tags="prometheus counters gauges histograms red use cardinality labels time series grafana">
+<div class="entry-head"><span class="num">12.02</span><h3>Metrics</h3></div>
+<p class="lede">Numbers over time — cheap to collect, cheap to store, fast to query — the telemetry that powers dashboards and alerts.</p>
+<p>Three instrument types cover nearly everything: <em>counters</em> (only go up: requests served, errors thrown — rates come from their derivative), <em>gauges</em> (current level: queue depth, memory, open connections), and <em>histograms</em> (distributions — the source of your percentiles). Two checklists tell you what to measure: <strong>RED</strong> for services (Rate, Errors, Duration) and <strong>USE</strong> for resources (Utilization, Saturation, Errors). Prometheus scraping <code>/metrics</code>, with Grafana on top, is the lingua franca.</p>
+<p>The scaling hazard is <em>cardinality</em>: every unique label combination is a separate time series, so a label like <code>user_id</code> or raw URL path multiplies storage and query cost toward meltdown. Keep labels low-cardinality (endpoint template, status class, region); leave per-user questions to logs and traces. And pre-aggregate percentiles carefully — you can't average p99s across instances; histograms exist so the aggregation happens correctly at query time.</p>
+<p class="seealso">↳ see also <a href="#monitoring">Monitoring</a> · <a href="#p99">P99 Latency</a> · <a href="#sli">SLIs</a></p>
+</article>
+
+<article class="entry" id="logging" data-tags="structured json correlation id levels sampling retention pii elk loki centralized">
+<div class="entry-head"><span class="num">12.03</span><h3>Logging</h3></div>
+<p class="lede">The discrete event record — what happened, with full context — and the first place everyone looks when something breaks.</p>
+<p>The single highest-leverage upgrade is <em>structure</em>: emit JSON with fields (<code>{"level":"error","route":"/checkout","user_id":…,"duration_ms":…,"trace_id":…}</code>) instead of prose, and logs become queryable data — "error rate by route for tenant X" is a filter, not a regex archaeology dig. Ship them to a central store (ELK, Loki, cloud logging) because SSH-ing into cattle is not a strategy, and stamp every line with the request's <em>correlation/trace ID</em> so one request's story reads as a thread across services. Levels earn their keep at ERROR (needs attention) and WARN (suspicious); log the <em>decision points</em> and failures with context, not a play-by-play.</p>
+<p>The two chronic sins: cost — logs at scale are expensive, so sample the high-volume happy path and keep errors at 100%; and PII — passwords, tokens, and personal data leak into logs constantly, so redact at the logging layer, not by convention and hope.</p>
+<p class="seealso">↳ see also <a href="#tracing">Distributed Tracing</a> · <a href="#observability">Observability</a> · <a href="#incidents">Incident Response</a></p>
+</article>
+
+<article class="entry" id="tracing" data-tags="spans trace id opentelemetry jaeger context propagation traceparent sampling head tail waterfall">
+<div class="entry-head"><span class="num">12.04</span><h3>Distributed Tracing</h3></div>
+<p class="lede">Following one request across every service it touches — a waterfall of timed spans that shows where the milliseconds actually went.</p>
+<p>A <em>trace</em> is a tree of <em>spans</em>, each recording one operation (handle request, query DB, call payments) with start time, duration, and attributes. The enabling trick is <em>context propagation</em>: the trace ID and parent span ID travel with the request — the W3C <code>traceparent</code> header over HTTP, message headers through queues — so every service's spans join the same tree. The payoff is diagnosis that logs can't provide: the trace <em>shows</em> that the 3-second checkout spent 2.4 seconds in inventory, which spent it on four sequential N+1-ish calls; sequential-vs-parallel structure and the exact slow hop are visible at a glance. OpenTelemetry instruments it; Jaeger, Tempo, and the APM vendors store and render it.</p>
+<p>At scale you sample: <em>head</em> sampling (decide at the trace's start — cheap, but blind) versus <em>tail</em> sampling (decide after completion, keeping the slow and broken ones — exactly the traces you wanted, at the price of buffering everything). Break the propagation chain anywhere and traces fragment into orphans — audit the plumbing, especially through queues.</p>
+<p class="seealso">↳ see also <a href="#logging">Logging</a> · <a href="#n-plus-1">N+1 Queries</a> · <a href="#tail-latency">Tail Latency</a></p>
+</article>
+
+<article class="entry" id="monitoring" data-tags="dashboards golden signals synthetic probes deploy markers known unknowns watch">
+<div class="entry-head"><span class="num">12.05</span><h3>Monitoring</h3></div>
+<p class="lede">Standing watch over the questions you already know matter — dashboards and checks tracking the system's vital signs.</p>
+<p>Where observability is exploratory, monitoring is sentinel duty: define the signals of health, watch them continuously, alarm on deviation. Google's four <em>golden signals</em> are the canonical list — latency, traffic, errors, saturation — echoed by RED for request-driven services and USE for resources. Two complements matter: <em>synthetic</em> monitoring (scripted probes hitting key user journeys from outside — you learn login is broken before users tweet it, and you catch the failures your own network can't see) and <em>deploy markers</em> on every dashboard, because "what changed?" is the first incident question and the answer is usually "we deployed."</p>
+<p>Craft: dashboards are for answering questions, not decorating walls — a good one reads top-down from user symptoms to causes; forty unexplained line charts is a data swamp. And monitor from the user's side of the fence: internal all-green plus external all-red equals red.</p>
+<p class="seealso">↳ see also <a href="#alerting">Alerting</a> · <a href="#metrics">Metrics</a> · <a href="#slo">SLOs</a></p>
+</article>
+
+<article class="entry" id="alerting" data-tags="pager symptom based runbook fatigue burn rate severity noise actionable">
+<div class="entry-head"><span class="num">12.06</span><h3>Alerting</h3></div>
+<p class="lede">Turning telemetry into interruptions — and the discipline of interrupting humans only when it's worth a human.</p>
+<p>The prime directive: page on <em>symptoms</em>, not causes. "Checkout error rate above SLO" wakes someone usefully; "CPU at 85% on node-7" does not — users don't experience CPU, and healthy systems run hot. Every page must be <em>actionable</em> (a human must need to act now) and <em>urgent</em> (it can't wait for morning); everything else becomes a ticket or a dashboard annotation. Attach a <em>runbook</em> link to every alert — 3 AM is not when to improvise diagnostics. Modern SLO-based alerting pages on error-budget <em>burn rate</em>: a fast burn (spending the month's budget in hours) pages immediately; a slow leak files a ticket — sensitivity proportional to actual damage.</p>
+<p>The systemic failure is <em>alert fatigue</em>: a noisy pager trains responders to ignore it, and the real outage scrolls past unread. Track pages per shift and the actionable fraction; ruthlessly delete or demote alerts that fire without requiring action. A quiet, trustworthy pager is a safety system; a noisy one is a liability with a subscription fee.</p>
+<p class="seealso">↳ see also <a href="#slo">SLOs</a> · <a href="#error-budgets">Error Budgets</a> · <a href="#on-call">On-Call</a> · <a href="#dlq">Dead Letter Queues</a></p>
+</article>
+
+<article class="entry" id="sli" data-tags="service level indicator good total ratio measurement edge availability latency quality">
+<div class="entry-head"><span class="num">12.07</span><h3>SLIs</h3></div>
+<p class="lede">Service Level Indicators: the precisely defined measurements of user-experienced quality — the raw numbers under every SLO.</p>
+<p>The canonical shape is a ratio: <em>good events / total events</em>. Availability: successful requests over all requests. Latency: requests faster than 300 ms over all requests. Freshness, correctness, durability — same pattern. The craft is in the definition's fine print, because it changes the number: measured <em>where</em>? (At the load balancer or the client — server self-reports miss the failures users actually see, like requests that never arrived.) What counts as good — do 4xx errors count against you? Which requests are in scope — do health checks and bots inflate the denominator? Write these decisions down; an SLI whose definition lives in someone's head will be silently redefined during the first bad month.</p>
+<p>Pick few and meaningful: two or three SLIs per service, each tracking something a user would notice, beats a dozen vanity measurements. The SLI is the measurement; the target you promise on it is the SLO — next entry.</p>
+<p class="seealso">↳ see also <a href="#slo">SLOs</a> · <a href="#p99">P99 Latency</a> · <a href="#metrics">Metrics</a></p>
+</article>
+
+<article class="entry" id="slo" data-tags="service level objective nines 99.9 sla target reliability agreement downtime minutes">
+<div class="entry-head"><span class="num">12.08</span><h3>SLOs</h3></div>
+<p class="lede">Service Level Objectives: the target you set on an SLI — "99.9% of requests succeed, measured over 30 days" — reliability as an explicit number.</p>
+<p>The power of an SLO is that it makes a trade-off discussable. 100% is not the goal — every extra nine costs roughly ten times the engineering effort, and users on flaky Wi-Fi can't tell 99.99% from 99.999%. Know the arithmetic: 99.9% over 30 days allows about 43 minutes of downtime; 99.99% allows about 4. Set targets from user needs and measured history, not aspiration — an SLO you've never once met is fiction, and one you never approach is sandbagging.</p>
+<p>Keep the sibling terms straight: the SLI is the measurement, the SLO is your internal target, and an <em>SLA</em> is the external contract with penalties — always set looser than the SLO so breaching your objective doesn't immediately breach your contract. The gap between target and reality becomes a budget — the error budget, next entry — and that's where SLOs earn their keep.</p>
+<p class="seealso">↳ see also <a href="#sli">SLIs</a> · <a href="#error-budgets">Error Budgets</a> · <a href="#alerting">Alerting</a></p>
+</article>
+
+<article class="entry" id="error-budgets" data-tags="burn rate budget policy freeze velocity reliability spend remaining">
+<div class="entry-head"><span class="num">12.09</span><h3>Error Budgets</h3></div>
+<p class="lede">The allowed unreliability implied by your SLO — 99.9% promised means 0.1% may fail — treated as a budget to spend on moving fast.</p>
+<p>The reframe is the genius: failures below the SLO aren't sins, they're <em>spend</em>. Budget remaining? Ship boldly — deploy often, run experiments, take calculated risks; that's what the budget is <em>for</em>. Budget exhausted? A pre-agreed <em>policy</em> kicks in: feature launches pause, effort shifts to reliability work, risky changes wait for the window to reset. Because the policy was negotiated in peacetime, the freeze isn't a panicked argument between product and engineering — it's the deal everyone already signed. This is the mechanism that ends the eternal velocity-versus-stability war: both sides read the same number.</p>
+<p>Operationally, <em>burn rate</em> makes budgets actionable: burning at 1× exactly exhausts the budget at period's end; a 14× burn — the classic fast-burn alert threshold — torches it in hours and pages someone now. Slow burns make tickets; fast burns make pages.</p>
+<p class="seealso">↳ see also <a href="#slo">SLOs</a> · <a href="#alerting">Alerting</a> · <a href="#canary">Canary Releases</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r13">
+  <div class="region-head"><span class="rnum">REGION 13</span><h2>Security</h2></div>
+  <p class="region-intro">The adversarial region: identity, secrets, cryptography, and the attacks every public endpoint will eventually meet.</p>
+  <div class="entries">
+
+<article class="entry" id="tls" data-tags="https certificates handshake 1.3 lets encrypt acme sni alpn pki termination">
+<div class="entry-head"><span class="num">13.01</span><h3>SSL/TLS</h3></div>
+<p class="lede">The protocol behind HTTPS: encrypting traffic in transit and proving the server is who it claims to be.</p>
+<p>(SSL is the deprecated ancestor; everything modern is TLS, but the old name stuck.) The handshake does three jobs: negotiate cipher suites, authenticate the server via its certificate — a public key vouched for by a certificate authority chain your client already trusts — and establish session keys for symmetric encryption of everything after. TLS 1.3 cut the handshake to one round trip, removed a museum of broken ciphers, and added 0-RTT resumption (with a replay caveat: only idempotent requests belong in 0-RTT data). Two extensions run the modern web: SNI (the client names the host up front, letting one IP serve many certificates) and ALPN (negotiating HTTP/2 vs 1.1 during the handshake).</p>
+<p>Operationally, certificates are a lifecycle problem: Let's Encrypt and the ACME protocol made issuance free and renewal automatic, and short-lived auto-renewed certs are the norm — because the classic outage is simply an expired certificate nobody was watching. Terminate TLS at the edge, and monitor expiry like the SLO it is.</p>
+<p class="seealso">↳ see also <a href="#encryption-transit">Encryption in Transit</a> · <a href="#http2-http3">HTTP/2 &amp; HTTP/3</a> · <a href="#reverse-proxies">Reverse Proxies</a></p>
+</article>
+
+<article class="entry" id="encryption-transit" data-tags="mtls service mesh zero trust internal traffic wireguard vpn network encryption">
+<div class="entry-head"><span class="num">13.02</span><h3>Encryption in Transit</h3></div>
+<p class="lede">Protecting data as it moves — not just at the public edge, but on every hop, including the ones "inside" your network.</p>
+<p>The old model — TLS to the load balancer, plaintext behind it — assumed the internal network was trustworthy. Modern practice assumes the opposite (<em>zero trust</em>): any hop can be compromised, cloud networks are shared substrate, and compliance regimes increasingly say so explicitly. So encryption extends inward: service-to-service traffic gets TLS, and usually <em>mutual</em> TLS (mTLS), where both sides present certificates — the connection now carries workload <em>identity</em>, not just secrecy, enabling policies like "only the checkout service may call the payments service." Managing per-service certificates by hand is misery, which is a major reason service meshes (Istio, Linkerd) exist: sidecars handle issuance, rotation, and mTLS transparently. Don't forget the non-HTTP hops — database connections, queue traffic, replication streams all speak TLS if asked.</p>
+<p>Scope honestly: TLS protects data <em>on the wire</em> only. At every terminating hop it's plaintext in memory, and once written down it's the next entry's problem.</p>
+<p class="seealso">↳ see also <a href="#tls">SSL/TLS</a> · <a href="#encryption-rest">Encryption at Rest</a> · <a href="#iam">IAM</a></p>
+</article>
+
+<article class="entry" id="encryption-rest" data-tags="kms envelope encryption disk field level key rotation crypto shredding aes data keys">
+<div class="entry-head"><span class="num">13.03</span><h3>Encryption at Rest</h3></div>
+<p class="lede">Protecting stored data — disks, databases, backups, object storage — so that stolen media or leaked snapshots yield ciphertext, not customer data.</p>
+<p>Layers, from broad to surgical. <em>Storage-level</em> encryption (encrypted EBS volumes, RDS, S3 defaults) is a checkbox: transparent, free-ish, and protection against physical theft and careless snapshot sharing — but anyone who can query the database still sees plaintext. <em>Application/field-level</em> encryption protects specific sensitive columns even from database admins and SQL injection, at the price of losing indexing and querying on those fields. The architecture underneath is <em>envelope encryption</em>: data is encrypted with a data key; the data key is encrypted with a master key that never leaves the KMS (AWS KMS, Vault, HSMs); every use is access-controlled and audited.</p>
+<p>Two lifecycle notes. Key <em>rotation</em>: with envelopes, rotating the master key means re-encrypting small data keys, not terabytes. And <em>crypto-shredding</em>: destroy the key and the data is cryptographically gone — often the only practical way to "delete" data from immutable backups, and a legitimate GDPR-era tool.</p>
+<p class="seealso">↳ see also <a href="#encryption-transit">Encryption in Transit</a> · <a href="#secrets">Secrets Management</a> · <a href="#backups">Backups</a></p>
+</article>
+
+<article class="entry" id="secrets" data-tags="vault kms rotation dynamic credentials oidc keyless env vars leaked github scanning">
+<div class="entry-head"><span class="num">13.04</span><h3>Secrets Management</h3></div>
+<p class="lede">Handling credentials — API keys, database passwords, signing keys — so they aren't sitting in code, config files, and chat scrollback.</p>
+<p>The failure mode is famous: a secret committed to git is compromised forever (history remembers; scanners scrape public repos in minutes). The escalation path of maturity: environment variables injected at deploy (better than code; still leak via logs, crash dumps, and <code>docker inspect</code>) → a central secrets manager (Vault, AWS/GCP Secret Manager) with encryption, access control, audit logs, and rotation → <em>dynamic secrets</em>, where credentials are generated on demand with short TTLs, so there's nothing long-lived to steal → <em>keyless</em> patterns, where workload identity replaces stored secrets entirely: cloud IAM roles for compute, OIDC federation for CI (GitHub Actions exchanging its identity token for short-lived cloud credentials — no cloud keys in CI at all).</p>
+<p>Non-negotiables: rotate on any suspicion (rotation is a fire drill you must have rehearsed), never log secrets, scan repos continuously, and treat "who accessed what secret when" as an audit requirement, not a nice-to-have.</p>
+<p class="seealso">↳ see also <a href="#iam">IAM</a> · <a href="#encryption-rest">Encryption at Rest</a> · <a href="#cicd">CI/CD</a></p>
+</article>
+
+<article class="entry" id="iam" data-tags="authentication authorization rbac abac least privilege roles sts assume policies principal">
+<div class="entry-head"><span class="num">13.05</span><h3>IAM</h3></div>
+<p class="lede">Identity and Access Management: who or what is making this request (authentication), and what are they allowed to do (authorization).</p>
+<p>Keep the two questions separate in your head — authN is proving identity, authZ is checking permission — because bugs live where they blur. The governing principle is <em>least privilege</em>: every principal (human, service, CI job) gets the minimum permissions its job requires, so a compromise's blast radius is the principal's narrow slice, not the kingdom. Cloud IAM's practical toolkit: <em>roles</em> assumed temporarily via STS instead of long-lived user keys — short-lived credentials, scoped down, auditable — and policies evaluated per request. Authorization models: <strong>RBAC</strong> (permissions bundled into roles assigned to users — legible, coarse) versus <strong>ABAC</strong> (rules over attributes: "owners may edit their own documents" — expressive, harder to audit); most real systems blend them.</p>
+<p>The chronic drift: permissions accumulate and never shrink — people change teams, services get admin "temporarily." Review access on a schedule, and let unused-permission reports (cloud access analyzers) do the shrinking.</p>
+<p class="seealso">↳ see also <a href="#oauth">OAuth</a> · <a href="#secrets">Secrets Management</a> · <a href="#ssrf">SSRF</a></p>
+</article>
+
+<article class="entry" id="oauth" data-tags="authorization code pkce openid connect oidc tokens scopes flows delegated access identity provider">
+<div class="entry-head"><span class="num">13.06</span><h3>OAuth</h3></div>
+<p class="lede">Delegated authorization: letting an app act on your behalf at another service — scoped, revocable, and without ever sharing your password.</p>
+<p>The cast: the <em>resource owner</em> (you), the <em>client</em> (the app wanting access), the <em>authorization server</em> (where you consent), and the <em>resource server</em> (the API being accessed). The modern flow for nearly everything is <em>authorization code with PKCE</em>: the client redirects you to the authorization server; you authenticate and approve specific <em>scopes</em>; the client exchanges the returned code (plus a PKCE proof that defeats code interception) for an <em>access token</em> — short-lived, scoped — and typically a refresh token. Older flows you'll see in legacy docs (implicit, password grant) are deprecated; don't build new things on them.</p>
+<p>The perennial confusion: OAuth is <em>authorization</em>, not login. <em>OpenID Connect</em> (OIDC) is the thin identity layer on top that adds an <em>ID token</em> — a signed statement of who authenticated — and it's what "Sign in with Google" actually is. Accepting a bare OAuth access token as proof of identity is a classic vulnerability; identity comes from OIDC.</p>
+<p class="seealso">↳ see also <a href="#jwt-rotation">JWT Rotation</a> · <a href="#iam">IAM</a> · <a href="#api-gateways">API Gateways</a></p>
+</article>
+
+<article class="entry" id="jwt-rotation" data-tags="json web token refresh token access token expiry jwks kid revocation reuse detection signing keys">
+<div class="entry-head"><span class="num">13.07</span><h3>JWT Rotation</h3></div>
+<p class="lede">Living with stateless tokens' defining flaw — a JWT can't be un-issued — by keeping lifetimes short and rotating everything on a schedule.</p>
+<p>A JWT is a signed, self-contained claim set; any service can verify it without calling home — that statelessness is the appeal and the problem, because a stolen token works until expiry, full stop. The standard architecture: <em>access tokens</em> live minutes (5–15), so theft has a tight window; a longer-lived <em>refresh token</em>, stored more carefully, obtains new ones. Mature systems make refresh tokens single-use (<em>rotation</em>): each refresh issues a new refresh token and invalidates the old — and if a refresh token is ever presented <em>twice</em>, that's theft detected, and the whole token family is revoked.</p>
+<p>The other rotation is the <em>signing keys</em>: publish current public keys at a JWKS endpoint, stamp each token's header with a key ID (<code>kid</code>), and verifiers pick the right key — letting you introduce new keys and retire old ones with zero downtime. Verify properly (check <code>exp</code>, issuer, audience; allow small clock skew; reject <code>alg: none</code> and algorithm-confusion tricks), and for instant revocation needs, keep a short denylist for the access token's few remaining minutes.</p>
+<p class="seealso">↳ see also <a href="#oauth">OAuth</a> · <a href="#clock-skew">Clock Skew</a> · <a href="#secrets">Secrets Management</a></p>
+</article>
+
+<article class="entry" id="cors" data-tags="cross origin preflight options access-control-allow-origin browser same origin policy credentials">
+<div class="entry-head"><span class="num">13.08</span><h3>CORS</h3></div>
+<p class="lede">Cross-Origin Resource Sharing: the browser mechanism by which a server opts in to being called from other websites' JavaScript.</p>
+<p>The baseline is the browser's <em>same-origin policy</em>: scripts on <code>evil.com</code> can't read responses from <code>yourbank.com</code>. CORS is the controlled relaxation — response headers (<code>Access-Control-Allow-Origin</code> et al.) declaring which origins may read. For non-simple requests the browser first sends a <em>preflight</em> <code>OPTIONS</code> asking permission, then the real request. Which reframes every developer's least favorite error: a CORS failure is the browser <em>protecting users</em> as designed; the fix is configuring your server's allowed origins, not fighting the browser.</p>
+<p>The two crucial misunderstandings. First, CORS is not API security: it constrains <em>browsers</em> only — curl, servers, and mobile apps ignore it entirely; authentication authorizes requests, CORS just gates cross-site JavaScript reads. Second, permissiveness has teeth: <code>Allow-Origin: *</code> is fine for truly public data but forbidden with credentials; reflecting arbitrary origins <em>while allowing cookies</em> hands any website authenticated access to your API — the classic misconfiguration. Allowlist exact origins, and don't cargo-cult wildcard configs from Stack Overflow.</p>
+<p class="seealso">↳ see also <a href="#csrf">CSRF</a> · <a href="#xss">XSS</a> · <a href="#api-gateways">API Gateways</a></p>
+</article>
+
+<article class="entry" id="csrf" data-tags="cross site request forgery samesite cookies tokens synchronizer state changing forged">
+<div class="entry-head"><span class="num">13.09</span><h3>CSRF Protection</h3></div>
+<p class="lede">Stopping cross-site request forgery: a malicious page making your browser fire authenticated requests you never intended.</p>
+<p>The attack rides on cookies' old habit of tagging along automatically: you're logged into <code>bank.com</code>; a page on <code>evil.com</code> auto-submits a hidden form to <code>bank.com/transfer</code>; your browser attaches your session cookie; the bank sees a validly authenticated request. The attacker never reads the response — they don't need to; the state change <em>is</em> the crime.</p>
+<p>Defenses, layered. <code>SameSite</code> cookies are the modern first line: <code>Lax</code> (now the default in browsers) strips cookies from cross-site subrequests and form POSTs; <code>Strict</code> goes further. <em>CSRF tokens</em> remain the belt to that suspender: a per-session secret embedded in each legitimate form and verified server-side — <code>evil.com</code> can trigger requests but can't read your pages to steal the token (that would require XSS, a different entry). Structural helps: state changes never on <code>GET</code>, and pure-header token auth (<code>Authorization</code>) is inherently CSRF-immune because nothing attaches it automatically. Note the boundary: CSRF defenses assume no XSS — script running on your origin can lift tokens at will, which is why the next entry matters more.</p>
+<p class="seealso">↳ see also <a href="#xss">XSS</a> · <a href="#cors">CORS</a> · <a href="#jwt-rotation">JWT Rotation</a></p>
+</article>
+
+<article class="entry" id="xss" data-tags="cross site scripting reflected stored dom output encoding csp httponly sanitize dompurify injection">
+<div class="entry-head"><span class="num">13.10</span><h3>XSS Prevention</h3></div>
+<p class="lede">Stopping cross-site scripting: attacker-supplied text that gets executed as JavaScript in your users' browsers — with their session, on your origin.</p>
+<p>Once script runs on your origin, the attacker <em>is</em> the user: reading data, performing actions, stealing tokens. Three flavors: <em>reflected</em> (payload in the request echoes into the response — a crafted link), <em>stored</em> (payload saved — a comment, a profile name — and served to everyone; the worst), and <em>DOM-based</em> (client-side JS pipes untrusted data into a dangerous sink like <code>innerHTML</code>; the server never sees it).</p>
+<p>Defense is contextual <em>output encoding</em> as the foundation: untrusted data rendered into HTML gets HTML-escaped, into attributes attribute-escaped, into JS string contexts JS-escaped — modern frameworks (React, Vue, templating engines) do this by default, and the vulnerabilities cluster exactly at the escape hatches (<code>dangerouslySetInnerHTML</code>, <code>v-html</code>, manual string-built HTML). If you must render user HTML, sanitize with a real library (DOMPurify), never a homemade regex. Then defense-in-depth: a Content-Security-Policy (nonce-based script allowlisting) turns many successful injections into non-events, and <code>HttpOnly</code> cookies keep session tokens out of script's reach even then.</p>
+<p class="seealso">↳ see also <a href="#csrf">CSRF Protection</a> · <a href="#sqli">SQL Injection</a> · <a href="#waf">WAF</a></p>
+</article>
+
+<article class="entry" id="sqli" data-tags="sql injection parameterized queries prepared statements orm little bobby tables input escaping union">
+<div class="entry-head"><span class="num">13.11</span><h3>SQL Injection</h3></div>
+<p class="lede">User input concatenated into SQL, letting attackers rewrite your queries — the oldest famous web vulnerability, still on every top-ten list.</p>
+<p>The anatomy: <code>"SELECT * FROM users WHERE name = '" + input + "'"</code> meets an input of <code>' OR '1'='1</code>, and your login check becomes a tautology. From there: dumping tables via <code>UNION</code>, blind extraction bit by bit through boolean or timing side channels, modifying data, sometimes executing OS commands. XKCD's Little Bobby Tables made it folklore; breach reports keep it current.</p>
+<p>The fix is total and simple: <em>parameterized queries</em> (prepared statements) — SQL structure and data travel separately, so input can never be reinterpreted as syntax. <code>query("SELECT * FROM users WHERE name = ?", [name])</code>, every time, no exceptions; escaping-by-hand and "we validate input" are not the defense. ORMs parameterize by default — the residual risk hides in raw-SQL escape hatches and string-built <em>identifiers</em> (table/column names and <code>ORDER BY</code> clauses can't be parameters — allowlist them). Belt-and-suspenders: the app's DB account gets least privilege, so even a successful injection can't <code>DROP</code> anything that matters.</p>
+<p class="seealso">↳ see also <a href="#xss">XSS Prevention</a> · <a href="#waf">WAF</a> · <a href="#iam">IAM</a></p>
+</article>
+
+<article class="entry" id="ssrf" data-tags="server side request forgery metadata 169.254.169.254 imdsv2 internal network url fetch allowlist rebinding">
+<div class="entry-head"><span class="num">13.12</span><h3>SSRF</h3></div>
+<p class="lede">Server-Side Request Forgery: tricking your server into making requests <em>for</em> the attacker — from inside your network, with your server's privileges.</p>
+<p>Any feature that fetches a user-supplied URL is the doorway: webhook testers, image-by-URL, link previews, document importers. The attacker submits not <code>https://example.com/photo.jpg</code> but <code>http://169.254.169.254/…</code> — the cloud metadata endpoint — or <code>http://10.0.0.5:6379/</code>, an internal Redis no firewall exposes externally. Your server, sitting inside the perimeter, obliges. Metadata-service credential theft is the marquee outcome (central to the 2019 Capital One breach); cloud responses hardened it — AWS's IMDSv2 requires a session token via <code>PUT</code>, which naive SSRF can't perform — but internal services remain reachable.</p>
+<p>Defense in layers: <em>allowlist</em> destinations where the feature permits it (denylists lose — encodings, redirects, and DNS tricks bypass them); resolve the hostname and <em>validate the IP</em> against private/link-local ranges, guarding against redirect chains and DNS rebinding (re-resolution between check and fetch); egress-restrict the fetching workload at the network layer; and enforce IMDSv2 so the metadata prize is off the table.</p>
+<p class="seealso">↳ see also <a href="#iam">IAM</a> · <a href="#waf">WAF</a> · <a href="#webhooks">Webhooks</a></p>
+</article>
+
+<article class="entry" id="waf" data-tags="web application firewall owasp crs rules modsecurity cloudflare virtual patching false positives layer 7 filter">
+<div class="entry-head"><span class="num">13.13</span><h3>WAF</h3></div>
+<p class="lede">A Web Application Firewall: an HTTP-aware filter at the edge, pattern-matching requests against known attack shapes before they reach your app.</p>
+<p>Sitting in the reverse-proxy position (Cloudflare, AWS WAF, ModSecurity), a WAF inspects methods, paths, headers, and bodies against rulesets — the OWASP Core Rule Set is the open standard — blocking or flagging SQL injection strings, XSS payloads, path traversal, scanner fingerprints, plus your own rules (geo-blocks, per-path rate limits, bot rules). Its highest-value trick is <em>virtual patching</em>: a critical CVE drops (a Log4Shell), and a WAF rule blocks the exploit pattern within hours, buying time while the real fix rolls through every affected service.</p>
+<p>Deploy with humility, in two respects. Roll out in <em>observe/count mode</em> first — WAFs false-positive enthusiastically (users legitimately post SQL snippets and HTML), and untuned blocking breaks real traffic in weird, support-ticket-shaped ways. And it's a mitigation layer, not a substitute: determined attackers bypass pattern-matching with encodings and novel payloads, so the app must be secure as if the WAF weren't there. Defense in depth, with the emphasis on <em>depth</em>.</p>
+<p class="seealso">↳ see also <a href="#sqli">SQL Injection</a> · <a href="#xss">XSS Prevention</a> · <a href="#ddos">DDoS Protection</a> · <a href="#rate-limiting">Rate Limiting</a></p>
+</article>
+
+<article class="entry" id="ddos" data-tags="distributed denial of service volumetric syn flood layer 7 anycast scrubbing botnet amplification origin hiding">
+<div class="entry-head"><span class="num">13.14</span><h3>DDoS Protection</h3></div>
+<p class="lede">Surviving distributed denial of service: floods of traffic from thousands of sources, aimed at exhausting whatever runs out first.</p>
+<p>Three altitudes of attack. <em>Volumetric</em>: raw bandwidth floods, often amplified through reflectors (small spoofed queries to open DNS/NTP servers yield huge responses aimed at you) — hundreds of gigabits, unsurvivable at origin. <em>Protocol</em>: exhausting connection-state tables — SYN floods answered by SYN cookies. <em>Application-layer</em>: modest, legitimate-looking HTTP volume aimed at your expensive endpoints — search, login, report generation — where a thousand requests per second of real work kills you while the network graphs look fine.</p>
+<p>Defense is mostly about <em>where</em> you absorb it: anycast CDN/scrubbing networks (Cloudflare, AWS Shield, Akamai) spread volumetric floods across global capacity no single origin could buy, filtering before traffic ever reaches you — which only works if your origin IP is actually hidden (firewall it to accept traffic solely from the protection layer; one leaked IP in DNS history voids the shield). Layer-7 attacks get layer-7 answers: rate limits, bot challenges, caching, and cheap failure paths on expensive endpoints. Have the runbook ready in peacetime — mid-attack is a bad time to open a sales conversation with a mitigation vendor.</p>
+<p class="seealso">↳ see also <a href="#waf">WAF</a> · <a href="#rate-limiting">Rate Limiting</a> · <a href="#cdn">CDN</a> · <a href="#backpressure">Backpressure</a></p>
+</article>
+
+  </div>
+</section>
+<section class="region" id="r14">
+  <div class="region-head"><span class="rnum">REGION 14</span><h2>Reliability &amp; Operations</h2></div>
+  <p class="region-intro">When — not if — things go wrong: the backups, drills, and human systems that turn disasters into anecdotes.</p>
+  <div class="entries">
+
+<article class="entry" id="backups" data-tags="3-2-1 point in time recovery wal snapshots restore test immutable retention ransomware">
+<div class="entry-head"><span class="num">14.01</span><h3>Backups</h3></div>
+<p class="lede">Copies of your data that survive what the original didn't — and the regularly rehearsed proof that they restore.</p>
+<p>The 3-2-1 rule endures: three copies, two different media/systems, one offsite (today: another region or provider, and <em>offline or immutable</em> — object-lock/WORM storage — because ransomware operators delete reachable backups first, and so do fat-fingered scripts). Know your two backup flavors: <em>snapshots</em> (fast, point-in-time images) and <em>continuous archiving</em> (base backup plus the write-ahead log), which enables point-in-time recovery — replay the WAL to 14:31:59, one second before the bad <code>DELETE</code>. Replication, carefully, is <em>not</em> backup: it faithfully replicates your mistake to every replica in milliseconds.</p>
+<p>The commandment everyone learns the hard way: an untested backup is a hope, not a plan. Restore drills on a schedule — actually rebuild a database from backups, time it, verify integrity — because backup jobs fail silently for months, and the restore time you assume ("a few hours?") has a way of being days. Monitor backup success as a paging alert, and encrypt them; backups are your data, concentrated.</p>
+<p class="seealso">↳ see also <a href="#disaster-recovery">Disaster Recovery</a> · <a href="#encryption-rest">Encryption at Rest</a> · <a href="#replication">Replication</a></p>
+</article>
+
+<article class="entry" id="disaster-recovery" data-tags="rto rpo pilot light warm standby active active dr drill runbook business continuity">
+<div class="entry-head"><span class="num">14.02</span><h3>Disaster Recovery</h3></div>
+<p class="lede">The plan for losing a whole region, provider, or dataset — defined by two numbers you choose <em>before</em> the disaster.</p>
+<p><strong>RTO</strong>, recovery time objective: how long until you're back. <strong>RPO</strong>, recovery point objective: how much recent data you may lose (the gap since the last replicated/backed-up write). Everything else is buying those numbers down. The standard tiers, in ascending cost: <em>backup &amp; restore</em> (RTO in hours-to-days, RPO = backup age; cheapest), <em>pilot light</em> (data replicated continuously, minimal infrastructure idling, scale up on disaster), <em>warm standby</em> (a small-but-running copy, scale to full), and <em>active-active</em> (all regions serving always; RTO near zero — and you've bought the multi-region entry's problems at full price). Pick per system: the payments database and the internal wiki do not deserve the same tier.</p>
+<p>What separates a plan from a document: <em>drills</em>. Actually fail over, on a schedule, with the people on rotation — DR plans rot as architecture evolves, dependencies hide (the DR runbook lives on the wiki that's in the dead region; DNS credentials only Dave had), and the first real execution of an unrehearsed plan is always archaeology under adrenaline.</p>
+<p class="seealso">↳ see also <a href="#backups">Backups</a> · <a href="#failover">Failover</a> · <a href="#multi-region">Multi-Region Deployments</a> · <a href="#chaos">Chaos Engineering</a></p>
+</article>
+
+<article class="entry" id="failover" data-tags="promotion automatic manual split brain fencing stonith dns ttl health detection standby">
+<div class="entry-head"><span class="num">14.03</span><h3>Failover</h3></div>
+<p class="lede">Shifting work from a failed component to its standby — a three-step race of detection, decision, and redirection, with a trap at each step.</p>
+<p><em>Detection</em>: health checks must distinguish "dead" from "slow" or "briefly unreachable," which — as the distributed-systems region established — is a guess made from timeouts; trigger-happy detection causes flapping, sleepy detection stretches the outage. <em>Decision</em>: who promotes the standby? Automatic failover is fast but needs quorum-based agreement so a partition doesn't produce two primaries — the split-brain scenario where both sides accept writes and the data diverges irreconcilably. Fencing (the delightfully named STONITH: shoot the other node in the head) makes sure the old primary <em>can't</em> keep writing. <em>Redirection</em>: clients must find the new primary — via a virtual IP, a proxy layer, or updated service discovery; DNS-based redirection is the slow path, hostage to every cache between you and the resolver.</p>
+<p>Two honest caveats: with async replication, failover can lose the last moments of writes (your RPO isn't zero — know it); and an unexercised failover path is Schrödinger's availability. Drill it.</p>
+<p class="seealso">↳ see also <a href="#replication">Replication</a> · <a href="#network-partitions">Network Partitions</a> · <a href="#leader-election">Leader Election</a> · <a href="#dns">DNS</a></p>
+</article>
+
+<article class="entry" id="multi-region" data-tags="active passive active active data residency latency conflict resolution egress geo routing sovereignty">
+<div class="entry-head"><span class="num">14.04</span><h3>Multi-Region Deployments</h3></div>
+<p class="lede">Running in several geographic regions at once — for latency, for surviving regional outages, and for the laws that say data stays home.</p>
+<p>Three distinct motives, often confused: <em>latency</em> (serve users from nearby — physics again), <em>availability</em> (a region-wide cloud outage is rare but real), and <em>data residency</em> (regulations pinning citizens' data to jurisdictions). The architectures: <em>active-passive</em> (one region serves, another stands ready — simpler; the standby is effectively your DR tier) versus <em>active-active</em> (all regions serve — best latency and availability, and now the hard part is <em>data</em>). Stateless tiers replicate trivially; state forces the classic choice: synchronous cross-region writes (pay 50–150 ms on every write — usually intolerable), async replication (fast, but conflicting concurrent writes in two regions need resolution — see eventual consistency), or the pragmatic favorite, <em>data homing</em>: partition users to a home region for writes, avoiding conflicts by construction.</p>
+<p>Underrated line items: cross-region egress bandwidth is genuinely expensive at scale, and testing region failure is a chaos-engineering discipline of its own. Start active-passive; earn active-active.</p>
+<p class="seealso">↳ see also <a href="#eventual-consistency">Eventual Consistency</a> · <a href="#disaster-recovery">Disaster Recovery</a> · <a href="#replication">Replication</a> · <a href="#cdn">CDN</a></p>
+</article>
+
+<article class="entry" id="chaos" data-tags="chaos monkey fault injection game day blast radius steady state hypothesis resilience testing netflix">
+<div class="entry-head"><span class="num">14.05</span><h3>Chaos Engineering</h3></div>
+<p class="lede">Deliberately injecting failure into a system to learn how it actually behaves — testing resilience as a hypothesis, not an assumption.</p>
+<p>The method is scientific, not vandalistic. Define the <em>steady state</em> (checkout success rate 99.8%); hypothesize ("killing one payment-service instance won't move it — the load balancer and retries will absorb it"); inject the failure with a bounded <em>blast radius</em> (one instance, a small traffic slice, business hours with hands on the abort switch); measure. Hypothesis holds — confidence earned. It doesn't — you've found, on your schedule with everyone watching, the gap that would otherwise have introduced itself at 3 AM: the retry config that doesn't do what everyone assumed, the "redundant" pair sharing one hidden dependency, the failover that needed a human who's asleep.</p>
+<p>Netflix's Chaos Monkey (randomly killing production instances) made the discipline famous; today's toolkit spans instance kills, injected latency, dependency blackholes, and full region evacuations (Gremlin, AWS FIS, Litmus), plus human-focused <em>game days</em> — rehearsing the response is half the value. Prerequisite worth stating: chaos engineering verifies resilience you <em>believe</em> you've built. If you already know it'll fall over, that's not an experiment, that's a demolition.</p>
+<p class="seealso">↳ see also <a href="#disaster-recovery">Disaster Recovery</a> · <a href="#circuit-breakers">Circuit Breakers</a> · <a href="#incidents">Incident Response</a></p>
+</article>
+
+<article class="entry" id="cost" data-tags="finops rightsizing egress spot reserved savings plans unit economics tagging waste zombie">
+<div class="entry-head"><span class="num">14.06</span><h3>Cost Optimization</h3></div>
+<p class="lede">Treating the cloud bill as an engineering metric — because in the cloud, architecture <em>is</em> spend, and waste compounds silently.</p>
+<p>The recurring offenders: <em>oversized everything</em> (instances at 8% utilization, provisioned for a peak that visits twice a year — rightsize from metrics, autoscale for the peak); <em>zombie resources</em> (unattached volumes, forgotten environments, idle load balancers — tagging plus automated reaping); <em>egress</em>, the ambush line item — data <em>into</em> clouds is free, data <em>out</em> (and cross-region, cross-AZ) is billed, so a chatty multi-region design or an analytics pipeline exporting terabytes surprises whole quarters; storage without lifecycle policies (logs from 2021 on premium disks); and paying on-demand prices for steady-state loads — commitments (reserved/savings plans) discount the predictable base, spot instances run interruptible batch work for a fraction.</p>
+<p>The maturity marker is <em>unit economics</em>: cost per request, per tenant, per transaction — absolute spend growing 40% while cost-per-customer falls is a healthy business, and only unit numbers can tell you. Assign costs to teams (showback), and put a price on the dashboard next to latency; engineers optimize what they can see.</p>
+<p class="seealso">↳ see also <a href="#autoscaling">Autoscaling</a> · <a href="#serverless-limits">Serverless Limits</a> · <a href="#multi-region">Multi-Region Deployments</a></p>
+</article>
+
+<article class="entry" id="incidents" data-tags="incident commander severity mitigation communication status page war room roles coordinated response">
+<div class="entry-head"><span class="num">14.07</span><h3>Incident Response</h3></div>
+<p class="lede">The practiced choreography for when production is on fire: clear roles, mitigation before diagnosis, and communication on a clock.</p>
+<p>Structure beats heroics. The <em>incident commander</em> coordinates — assigns work, tracks state, makes calls — and explicitly does <em>not</em> debug; responders investigate and act; a <em>communications lead</em> updates stakeholders and the status page on a stated cadence, so twelve executives don't ping the people typing. Severity levels, defined in advance, set the response weight: a SEV-1 (users down) mobilizes differently than a SEV-3.</p>
+<p>The prime directive: <em>mitigate first, understand later</em>. Rollback, failover, flip the feature flag, shed load — stop the bleeding with reversible actions, and save root-causing for daylight; the full diagnosis happens in the postmortem, not while users burn. During the fire, keep a timestamped log of actions and observations (a dedicated channel works) — memory is unreliable under adrenaline, and the postmortem will need the timeline. And declare early: promoting a "weird blip" to an incident costs minutes; the reverse costs hours. Ending is a decision too — confirm recovery, note follow-ups, stand down formally.</p>
+<p class="seealso">↳ see also <a href="#postmortems">Postmortems</a> · <a href="#on-call">On-Call</a> · <a href="#rollbacks">Rollbacks</a> · <a href="#alerting">Alerting</a></p>
+</article>
+
+<article class="entry" id="on-call" data-tags="rotation pager escalation handoff toil page load compensation burnout follow the sun">
+<div class="entry-head"><span class="num">14.08</span><h3>On-Call</h3></div>
+<p class="lede">The rotation of humans who answer the pager — the load-bearing wall of reliability, and a system to be engineered like any other.</p>
+<p>The mechanics: a schedule (a week per person is common; follow-the-sun across time zones spares everyone's 3 AM), an <em>escalation policy</em> (primary doesn't ack in N minutes → secondary → manager — no alert may dead-end), and <em>handoffs</em> that transfer context, not just the pager: open threads, ongoing weirdness, recent changes. Being on-call includes the authority to act — an on-call engineer who must wake three approvers to roll back isn't on-call; they're a notification relay.</p>
+<p>Treat the rotation's health as a monitored system: pages per shift, sleep-hours pages, and the fraction of pages that were <em>actionable</em> — every non-actionable page is a defect in the alerting system (route it back to the alerting entry and delete or demote it). Sustained heavy page load is an engineering-priorities signal, not a stamina test; teams that burn out their responders have chosen, slowly, to have outages with no one competent awake. Compensate it, praise the boring quiet weeks, and remember the goal: an on-call shift should be dull.</p>
+<p class="seealso">↳ see also <a href="#alerting">Alerting</a> · <a href="#incidents">Incident Response</a> · <a href="#postmortems">Postmortems</a></p>
+</article>
+
+<article class="entry" id="postmortems" data-tags="blameless retrospective root cause contributing factors action items timeline learning five whys">
+<div class="entry-head"><span class="num">14.09</span><h3>Postmortems</h3></div>
+<p class="lede">The structured autopsy after an incident — converting a bad day into system improvements, without spending it on blame.</p>
+<p><em>Blameless</em> is the load-bearing word, and it's pragmatic, not soft: people who fear punishment sanitize the timeline, and the postmortem learns nothing. The operating assumption: everyone acted reasonably given what they knew — so the question is never "who typed the command" but "what made that command look safe, and what let it reach production?" A human error that causes an outage is, by definition, a system that permitted it. The document: timeline (from the incident log), user impact, what went well and badly, <em>contributing factors</em> — plural, deliberately; real incidents are chains (the config change <em>and</em> the gap in canary coverage <em>and</em> the alert that didn't fire <em>and</em> the runbook that was stale), and "root cause" singular usually means the investigation stopped early.</p>
+<p>The part that separates learning from theater: <em>action items with owners and deadlines, tracked like real work</em>. A postmortem whose fixes die in the backlog is a very thorough way of scheduling the same incident again. Share them widely — one team's outage is every team's cheap lesson — and the atlas ends where operations begin again: with the system, and the people, a little harder to surprise than last time.</p>
+<p class="seealso">↳ see also <a href="#incidents">Incident Response</a> · <a href="#chaos">Chaos Engineering</a> · <a href="#error-budgets">Error Budgets</a></p>
+</article>
+
+  </div>
+</section>
+<p id="noresults" class="hidden">No entries match that. Try a broader term like <em>cache</em>, <em>lock</em>, or <em>deploy</em>.</p>
+
+<footer class="atlas-foot">
+  <p>End of the line. 111 entries · 14 regions · every concept from the original chain, mapped. Cross-references marked <span class="mono">↳</span> connect the territory — follow them; the borders between regions are where the interesting bugs live.</p>
+  <p><a href="#">↑ back to the top of the map</a></p>
+</footer>
+</main>
+</div><!-- /.content -->
+</div><!-- /.layout -->
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var count = document.getElementById('count');
+  var noresults = document.getElementById('noresults');
+  var entries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var regions = Array.prototype.slice.call(document.querySelectorAll('.region'));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav a'));
+  var TOTAL = entries.length;
+
+  // Pre-compute searchable text per entry
+  var haystacks = entries.map(function (e) {
+    return (e.textContent + ' ' + (e.getAttribute('data-tags') || '')).toLowerCase();
+  });
+
+  function navLinkFor(regionId) {
+    return navLinks.filter(function (a) {
+      return a.getAttribute('href') === '#' + regionId;
+    })[0] || null;
+  }
+
+  function filter() {
+    var term = q.value.trim().toLowerCase();
+    var visible = 0;
+
+    entries.forEach(function (e, i) {
+      var show = !term || haystacks[i].indexOf(term) !== -1;
+      e.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    regions.forEach(function (r) {
+      var any = r.querySelectorAll('.entry:not(.hidden)').length > 0;
+      r.classList.toggle('hidden', !any);
+      var link = navLinkFor(r.id);
+      if (link) link.classList.toggle('dim', !any);
+    });
+
+    count.textContent = term ? (visible + ' / ' + TOTAL + ' entries') : (TOTAL + ' entries');
+    noresults.classList.toggle('hidden', visible !== 0);
+  }
+
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') { q.value = ''; filter(); q.blur(); }
+  });
+
+  // Scroll-spy: highlight the region currently in view
+  if ('IntersectionObserver' in window) {
+    var current = null;
+    var observer = new IntersectionObserver(function (obs) {
+      obs.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          current = entry.target.id;
+          navLinks.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+          });
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px', threshold: 0 });
+    regions.forEach(function (r) { observer.observe(r); });
+  }
+})();
+</script>
+</body>
+</html>
